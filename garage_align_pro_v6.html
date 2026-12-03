@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#070b12">
+<title>Garage Align Pro v6</title>
+<style>
+:root{
+  --bg:#070b12; --panel:#0f1722; --panel2:#162231; --stroke:#26364a;
+  --text:#f4f8fc; --muted:#91a4b8; --green:#38e07b; --blue:#4da3ff;
+  --yellow:#ffd166; --red:#ff5f7a; --shadow:0 18px 50px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{background:
+ radial-gradient(circle at 50% -10%, #1c4163 0, rgba(28,65,99,.25) 34%, transparent 58%),
+ linear-gradient(180deg,#07111d 0,#070b12 55%,#05070b 100%);
+}
+.app{max-width:520px;margin:0 auto;padding:14px 14px 110px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,var(--green),var(--blue));display:grid;place-items:center;color:#041017;font-weight:950;font-size:19px;box-shadow:0 12px 34px rgba(56,224,123,.25)}
+h1{font-size:22px;margin:0;letter-spacing:-.5px}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.status{font-size:12px;color:var(--muted);padding:8px 10px;border:1px solid var(--stroke);border-radius:999px;background:rgba(15,23,34,.8)}
+.status.on{color:#06120b;background:var(--green);border-color:var(--green);font-weight:800}
+.card{background:linear-gradient(180deg,rgba(22,34,49,.95),rgba(12,19,29,.95));border:1px solid var(--stroke);border-radius:26px;box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.segment{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#08101a;border:1px solid var(--stroke);border-radius:20px;padding:5px}
+.segment button{border:0;border-radius:15px;background:transparent;color:var(--muted);padding:13px 8px;font-size:17px;font-weight:900}
+.segment button.active{background:linear-gradient(135deg,#27415e,#1c2d42);color:var(--text);box-shadow:inset 0 0 0 1px #4c6a8b}
+.readout{text-align:center;padding:12px 0 4px}
+.readLabel{font-size:13px;color:var(--muted);font-weight:700}
+.angle{font-size:74px;line-height:.95;font-weight:950;letter-spacing:-5px;margin:10px 0}
+.angle small{font-size:32px;letter-spacing:-1px}
+.gauge{height:44px;border:1px solid var(--stroke);border-radius:999px;background:#07101a;position:relative;overflow:hidden;margin:12px 0 4px}
+.gauge:before{content:"";position:absolute;left:50%;top:0;width:2px;height:100%;background:#61758a}
+.gauge:after{content:"";position:absolute;left:25%;right:25%;top:50%;height:1px;background:#25364a}
+.bubble{position:absolute;top:5px;width:32px;height:32px;border-radius:50%;background:var(--green);box-shadow:0 0 26px rgba(56,224,123,.6);left:calc(50% - 16px);transition:left .12s linear,background .2s}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+button.action{border:0;border-radius:18px;padding:15px 12px;font-size:16px;font-weight:900;color:#061019;background:var(--green)}
+button.secondary{border:1px solid var(--stroke);background:#101a27;color:var(--text)}
+button.danger{background:#2a1018;color:#ffb9c5;border:1px solid #583040}
+.carWrap{position:relative;height:360px;margin:4px auto;max-width:390px}
+.carBody{position:absolute;left:31%;right:31%;top:30px;bottom:30px;border-radius:48px;border:2px solid #34495f;background:linear-gradient(180deg,#17283a,#0b121b)}
+.hood{position:absolute;left:38%;right:38%;top:54px;height:60px;border:1px solid #3a5068;border-radius:28px;background:#0b1520}
+.cabin{position:absolute;left:35%;right:35%;top:135px;height:90px;border:1px solid #425a73;border-radius:30px;background:linear-gradient(180deg,#0b1825,#071019)}
+.trunk{position:absolute;left:38%;right:38%;bottom:54px;height:60px;border:1px solid #3a5068;border-radius:28px;background:#0b1520}
+.axle{position:absolute;left:18%;right:18%;height:2px;background:#26384c}.axle.front{top:88px}.axle.rear{bottom:88px}
+.wheel{position:absolute;width:118px;height:82px;border-radius:24px;border:2px solid #3a5068;background:linear-gradient(180deg,#111c29,#071019);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text);font-weight:950;font-size:25px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.wheel span:last-child{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.3px}.wheel.selected{outline:3px solid var(--blue)}
+.wheel.ok{border-color:var(--green)}.wheel.warn{border-color:var(--yellow)}.wheel.bad{border-color:var(--red)}
+.lf{left:0;top:48px}.rf{right:0;top:48px}.lr{left:0;bottom:48px}.rr{right:0;bottom:48px}
+.direction{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);font-weight:800}.rearText{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);font-weight:800}
+.summary{display:grid;gap:9px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--stroke);border-radius:16px;background:#08111b}
+.row .name{color:var(--muted);font-size:14px}.row .val{font-size:19px;font-weight:950}
+.hint{font-size:13px;color:var(--muted);line-height:1.45}.hint b{color:var(--text)}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(7,11,18,0),rgba(7,11,18,.96) 18%,#070b12 100%);padding:18px 14px max(14px,env(safe-area-inset-bottom));z-index:10}
+.bottomInner{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#eafaf0;color:#06120b;padding:12px 16px;border-radius:999px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;z-index:20}.toast.show{opacity:1}
+.hidden{display:none}
+.report{white-space:pre-wrap;background:#050a10;border:1px solid var(--stroke);border-radius:18px;padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#dcecff;line-height:1.35}
+@media(max-width:380px){.angle{font-size:64px}.wheel{width:104px;height:76px}.carWrap{height:335px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">GA</div>
+      <div><h1>Garage Align Pro v6</h1><div class="sub">DIY замер колес телефоном</div></div>
+    </div>
+    <div id="sensorStatus" class="status">датчики off</div>
+  </div>
+
+  <div class="card">
+    <div class="segment">
+      <button id="camberMode" class="active">Развал</button>
+      <button id="toeMode">Схождение</button>
+    </div>
+    <div class="readout">
+      <div class="readLabel" id="readLabel">Текущий развал</div>
+      <div class="angle"><span id="angleNum">0.00</span><small>°</small></div>
+      <div class="gauge"><div class="bubble" id="bubble"></div></div>
+    </div>
+    <div style="text-align:center;margin:12px 0" id="stability">Ожидание датчиков</div><div class="segment"><button id="fastFilter">Быстрый</button><button id="preciseFilter" class="active">Точный</button></div><div class="controls">
+      <button class="action" id="startBtn">Старт</button>
+      <button class="action secondary" id="zeroBtn">Калибровать 0</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="carWrap">
+      <div class="direction">ПЕРЕД</div><div class="rearText">ЗАД</div>
+      <div class="axle front"></div><div class="axle rear"></div>
+      <div class="carBody"></div><div class="hood"></div><div class="cabin"></div><div class="trunk"></div>
+      <button class="wheel lf" data-wheel="LF"><span id="vLF">—</span><span>ПЕРЕД ЛЕВ</span></button>
+      <button class="wheel rf" data-wheel="RF"><span id="vRF">—</span><span>ПЕРЕД ПРАВ</span></button>
+      <button class="wheel lr" data-wheel="LR"><span id="vLR">—</span><span>ЗАД ЛЕВ</span></button>
+      <button class="wheel rr" data-wheel="RR"><span id="vRR">—</span><span>ЗАД ПРАВ</span></button>
+    </div>
+    <div class="hint" id="modeHint"><b>Развал:</b> приложи телефон к колесу и нажми нужное колесо на схеме. Минус — верх колеса внутрь.</div>
+  </div>
+
+  <div class="card">
+    <div class="summary" id="summary"></div>
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <button class="action secondary" id="reportBtn">Отчет</button>
+      <button class="action danger" id="clearBtn">Сброс</button>
+    </div>
+    <div id="reportBox" class="report hidden"></div>
+  </div>
+</div>
+
+<div class="bottom">
+  <div class="bottomInner">
+    <button class="action" id="saveSelected">Сохранить выбранное</button>
+    <button class="action secondary" id="copyBtn">Копировать отчет</button>
+  </div>
+</div>
+<div id="toast" class="toast">Сохранено</div>
+
+<script>
+let smoothGamma=0, smoothAlpha=0, zero=0;
+let samples=[], lastSample=0, precise=true, stable=false, held=null, previousAlpha=null, unwrapped=0;
+const wrap=a=>((a+180)%360+360)%360-180;
+const median=a=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};
+function ingest(e){
+ if(!Number.isFinite(e.gamma)||!Number.isFinite(e.alpha))return;
+ const t=performance.now();
+ if(t-lastSample>1000){samples=[];previousAlpha=null;held=null;}
+ if(previousAlpha===null)unwrapped=e.alpha;else unwrapped+=wrap(e.alpha-previousAlpha);
+ previousAlpha=e.alpha;lastSample=t;
+ samples.push({t,g:e.gamma,a:unwrapped});
+ samples=samples.filter(x=>t-x.t< (precise?2000:650));
+ const recent=samples.slice(-5), g=median(recent.map(x=>x.g)), a=median(recent.map(x=>x.a));
+ const k=precise?.12:.35;
+ if(samples.length===1){smoothGamma=g;smoothAlpha=a;}else{smoothGamma+=k*(g-smoothGamma);smoothAlpha+=k*(a-smoothAlpha);}
+ const key=mode==='camber'?'g':'a', values=samples.map(x=>x[key]), center=median(values);
+ const span=Math.max(...values)-Math.min(...values);
+ stable=samples.length>=8 && t-samples[0].t>(precise?1400:400) && span<(precise?.10:.18);
+ const v=mode==='camber'?center-zero:wrap(center);
+ if(held!==null && (!stable || Math.abs(mode==='toe'?wrap(v-held):v-held)>.06))held=null;
+ if(stable && held===null)held=v;
+}
+function ready(){return samples.length>0 && performance.now()-lastSample<1000;}
+function resetFilter(){samples=[];held=null;stable=false;previousAlpha=null;}
+
+let mode='camber', selected='LF', running=false;
+let data=JSON.parse(localStorage.getItem('garageAlignProV1')||'{}');
+if(!data.camber)data.camber={};
+if(!data.toe)data.toe={};
+
+const names={LF:'Перед левое',RF:'Перед правое',LR:'Зад левое',RR:'Зад правое'};
+function saveStore(){localStorage.setItem('garageAlignProV1',JSON.stringify(data))}
+function fmt(x){return (x===undefined||x===null||Number.isNaN(x))?'—':((x>=0?'+':'')+Number(x).toFixed(2)+'°')}
+function current(){return held!==null?held:(mode==='camber' ? smoothGamma-zero : wrap(smoothAlpha))}
+function toast(t='Сохранено'){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),900)}
+function classFor(x){if(x==null)return''; const a=Math.abs(x); if(a<=1.2)return'ok'; if(a<=2.2)return'warn'; return'bad'}
+async function startSensors(){
+  if(running)return;
+  if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+    try{const p=await DeviceOrientationEvent.requestPermission(); if(p!=='granted'){toast('Нет доступа к датчикам');return}}catch(e){toast('Ошибка датчиков');return}
+  }
+  window.addEventListener('deviceorientation',ingest,true);
+  running=true; document.getElementById('sensorStatus').textContent='датчики on'; document.getElementById('sensorStatus').classList.add('on'); toast('Датчики включены')
+}
+function setMode(m){
+  mode=m; resetFilter();
+  document.getElementById('camberMode').classList.toggle('active',m==='camber');
+  document.getElementById('toeMode').classList.toggle('active',m==='toe');
+  document.getElementById('readLabel').textContent=m==='camber'?'Текущий развал':'Текущее направление';
+  document.getElementById('modeHint').innerHTML=m==='camber'
+    ? '<b>Развал:</b> приложи телефон к колесу и нажми нужное колесо на схеме. Минус — верх колеса внутрь.'
+    : '<b>Схождение:</b> руль прямо. Прикладывай телефон одинаково к левому и правому колесу. Это сравнение направлений, не стенд.';
+  render();
+}
+function selectWheel(w){selected=w; document.querySelectorAll('.wheel').forEach(b=>b.classList.toggle('selected',b.dataset.wheel===w))}
+function saveMeasurement(w=selected){
+  if(!ready()||!stable){toast('Дождись стабильного угла');return;}
+  data[mode][w]=current();
+  saveStore(); render(); toast(names[w]+' сохранено')
+}
+function clearAll(){data={camber:{},toe:{}}; saveStore(); document.getElementById('reportBox').classList.add('hidden'); render(); toast('Сброшено')}
+function render(){
+  const bucket=data[mode];
+  for(const w of ['LF','RF','LR','RR']){
+    const el=document.getElementById('v'+w);
+    el.textContent=fmt(bucket[w]);
+    const box=document.querySelector('[data-wheel="'+w+'"]');
+    box.classList.remove('ok','warn','bad');
+    const c=classFor(bucket[w]); if(c)box.classList.add(c);
+  }
+  let html='';
+  if(mode==='camber'){
+    html += row('Разница перед', data.camber.LF!=null&&data.camber.RF!=null ? data.camber.RF-data.camber.LF : null);
+    html += row('Разница зад', data.camber.LR!=null&&data.camber.RR!=null ? data.camber.RR-data.camber.LR : null);
+    html += row('Левая сторона зад-перед', data.camber.LF!=null&&data.camber.LR!=null ? data.camber.LR-data.camber.LF : null);
+    html += row('Правая сторона зад-перед', data.camber.RF!=null&&data.camber.RR!=null ? data.camber.RR-data.camber.RF : null);
+  }else{
+    html += row('Передняя ось разница', data.toe.LF!=null&&data.toe.RF!=null ? wrap(data.toe.RF-data.toe.LF) : null);
+    html += row('Задняя ось разница', data.toe.LR!=null&&data.toe.RR!=null ? wrap(data.toe.RR-data.toe.LR) : null);
+    html += `<div class="hint">Чем ближе разница к 0°, тем ровнее колеса между собой. Для реальной регулировки проверяй повторяемость 3 раза.</div>`;
+  }
+  document.getElementById('summary').innerHTML=html;
+}
+function row(n,v){let color=''; if(v!=null){const a=Math.abs(v); color=a<.25?'green':a<1?'yellowTxt':'redTxt'} return `<div class="row"><span class="name">${n}</span><span class="val ${color}">${fmt(v)}</span></div>`}
+function makeReport(){
+  const d=new Date().toLocaleString('ru-RU');
+  const rep=`Garage Align Pro v6
+Дата: ${d}
+
+РАЗВАЛ:
+Перед левое:  ${fmt(data.camber.LF)}
+Перед правое: ${fmt(data.camber.RF)}
+Зад левое:    ${fmt(data.camber.LR)}
+Зад правое:   ${fmt(data.camber.RR)}
+
+СХОЖДЕНИЕ / сравнение направлений:
+Перед левое:  ${fmt(data.toe.LF)}
+Перед правое: ${fmt(data.toe.RF)}
+Зад левое:    ${fmt(data.toe.LR)}
+Зад правое:   ${fmt(data.toe.RR)}
+
+РАЗНИЦЫ:
+Развал перед L/R: ${data.camber.LF!=null&&data.camber.RF!=null?fmt(data.camber.RF-data.camber.LF):'—'}
+Развал зад L/R:   ${data.camber.LR!=null&&data.camber.RR!=null?fmt(data.camber.RR-data.camber.LR):'—'}
+Схождение перед:  ${data.toe.LF!=null&&data.toe.RF!=null?fmt(wrap(data.toe.RF-data.toe.LF)):'—'}
+Схождение зад:    ${data.toe.LR!=null&&data.toe.RR!=null?fmt(wrap(data.toe.RR-data.toe.LR)):'—'}
+
+Важно: режим схождения показывает разницу направлений телефона, а не профессиональный стенд.`;
+  const box=document.getElementById('reportBox'); box.textContent=rep; box.classList.remove('hidden'); return rep;
+}
+function loop(){
+  const ok=ready();
+  if(!ok){stable=false;held=null;}
+  const status=document.getElementById('stability');
+  status.textContent=!ok?'Ожидание датчиков':stable?'Стабильно • угол зафиксирован':'Стабилизация…';
+  status.style.color=stable?'var(--green)':'var(--muted)';
+  const a=current();
+  document.getElementById('angleNum').textContent=ok?Number(a).toFixed(2):'—';
+  const pos=Math.max(4,Math.min(96,50+a*7));
+  const bub=document.getElementById('bubble'); bub.style.left=`calc(${pos}% - 16px)`;
+  bub.style.background=Math.abs(a)<1.2?'var(--green)':Math.abs(a)<2.2?'var(--yellow)':'var(--red)';
+  requestAnimationFrame(loop);
+}
+document.getElementById('startBtn').onclick=startSensors;
+document.getElementById('zeroBtn').onclick=()=>{if(!ready()||!stable||mode!=='camber'){toast('Стабилизируй развал для калибровки');return;}zero+=current();resetFilter();toast('Ноль установлен')};
+document.getElementById('camberMode').onclick=()=>setMode('camber');
+document.getElementById('toeMode').onclick=()=>setMode('toe');
+document.querySelectorAll('.wheel').forEach(b=>{b.onclick=()=>{selectWheel(b.dataset.wheel);saveMeasurement(b.dataset.wheel)}});
+document.getElementById('saveSelected').onclick=()=>saveMeasurement();
+document.getElementById('clearBtn').onclick=clearAll;
+document.getElementById('reportBtn').onclick=makeReport;
+document.getElementById('copyBtn').onclick=async()=>{const rep=makeReport();try{await navigator.clipboard.writeText(rep);toast('Отчет скопирован')}catch(e){toast('Скопируй вручную')}};
+for(const [id,value] of [['fastFilter',false],['preciseFilter',true]])document.getElementById(id).onclick=()=>{precise=value;resetFilter();document.getElementById('fastFilter').classList.toggle('active',!value);document.getElementById('preciseFilter').classList.toggle('active',value);};
+selectWheel('LF'); render(); loop();
+</script>
+</body>
+</html>
