@@ -145,3 +145,25 @@ for(const locale of ['ru','en'])for(const ref of ['LF','RF','LR','RR']){
  flat(-1);b.take.click();assert.equal(r('Object.keys(angles).length'),4);
  console.log(locale,ref,'flat OK')
 }
+for(const speed of [0,0.14,-0.21,'jump','change','stop']){
+ const {env:e,els:b,run:r}=start('ru',{});
+ const sample=(ms,turn=0)=>{
+  e.now=ms;
+  const y=179+(typeof speed==='number'?speed:0.12)*ms/1000+turn+
+   (speed==='jump'&&ms>5000?2:0)+(speed==='change'&&ms>16000?0.02*(ms-16000)/1000:0);
+  e.onNativeSensor((y+540)%360-180,-90,0,ms,'GAME');
+ };
+ b.toe.click();sample(0);b.calibrate.click();
+ if(speed==='stop'){sample(400);e.resetSensor();assert(!r('trial'));continue}
+ for(let i=50;i<=42000;i+=50)sample(i);
+ if(typeof speed==='string'){assert.equal(r('verdict'),'bad');assert.equal(r('bias'),0);continue}
+ assert.equal(r('verdict'),'ok');b.zero.click();
+ for(let i=42050;i<=102000;i+=50)sample(i);
+ assert(Math.abs(r('value()'))<0.001);
+ for(let i=102050;i<=107000;i+=50)sample(i,Math.min(.05,(i-102000)/40000));
+ assert(Math.abs(r('value()')-.05)<0.001);
+ b.relative.click();r("pick='LR';drawR()");b.take.click();
+ for(let i=107050;i<=112000;i+=50)sample(i,180.25);
+ assert(Math.abs(r('deviation()')-.2)<0.001);
+ console.log('bias test OK',speed)
+}

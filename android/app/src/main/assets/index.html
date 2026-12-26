@@ -53,11 +53,12 @@ button{touch-action:manipulation;min-height:48px}button:active:enabled{transform
 [hidden]{display:none!important}
 </style></head><body>
 <main class="app">
-<header class="top"><div class="brand"><div class="logo">GA</div><div><div class="title">Garage Align Pro</div><div class="sub">Kozlov Labs · 1.2.5</div></div></div><button id="lang"></button></header>
+<header class="top"><div class="brand"><div class="logo">GA</div><div><div class="title">Garage Align Pro</div><div class="sub">Kozlov Labs · 1.2.6</div></div></div><button id="lang"></button></header>
 <div id="status" role="status"></div>
 <section class="card">
 <div class="segment"><button id="camber"></button><button id="toe"></button></div>
 <button id="relative" class="blue" hidden></button>
+<div id="drift" hidden style="margin:6px 0;text-align:center"><button id="calibrate" style="min-height:44px"></button><div id="driftText" style="color:#ffd166;font-size:13px;padding:4px"></div></div>
 <div id="rp" hidden>
 <div id="rStep"></div>
 <div id="rack"></div>
@@ -293,7 +294,76 @@ $('playTurn').onclick=()=>{
  }
  requestAnimationFrame(frame);
 };
-function update(){liveR();
+// Determine bias only during a user-declared stationary interval.
+// Keep the next 30 seconds out of the fit. Never suppress small rotations.
+let trial=null,bias=0,anchor=0,clock=0,verdict='idle',spread=0,source='';
+function driftUI(){
+ const visible=mode==='toe'&&bridge&&(relativeMode||!practiceMode&&!usingSaved);
+ $('drift').hidden=!visible;
+ if(!visible)return;
+ 
+ const label=trial?tr('Отмена','Cancel'):tr('Калибровка на столе · 42 с','Table calibration · 42 s');
+ if($('calibrate').textContent!==label)$('calibrate').textContent=label;
+ let msg=tr('Положи экраном вверх. Не двигай до конца теста.','Lay screen up. Keep still through the test.');
+ if(trial){
+  const left=Math.ceil((trial.end-clock)/1000);
+  msg=(trial.check?tr('Проверка','Checking')+' · '+fmt(spread,false):tr('Калибровка','Calibrating'))+' · '+left+tr(' с · не двигай',' s · keep still');
+ }else if(verdict==='bad')msg=tr('Нестабильно. Не используй замеры. Поправка отключена.','Unstable. Discard readings. Correction off.');
+ else if(verdict==='ok')msg=(base||Number.isFinite(zero.toe[sel]))?tr('Поправка включена','Correction on'):tr('Поправка включена. Задай ноль или опору.','Correction on. Set zero or reference.');
+ else if(verdict==='expired')msg=tr('Повтори калибровку. Поправка снята.','Correction expired. Calibrate again.');
+ if(!trial&&['ok','bad'].includes(verdict))msg+=' '+tr('Разброс ','Range ')+fmt(spread,false);
+ if(verdict==='ok')msg+=' · '+fmt(bias*60)+tr('/мин','/min');
+ if(source)msg+=' · '+source;
+ if($('driftText').textContent!==msg)$('driftText').textContent=msg;
+}
+function stopTrial(reason){
+ trial=null;bias=0;verdict=reason;anchor=clock;
+}
+$('calibrate').onclick=()=>{
+ if(trial){stopTrial('idle');driftUI();return}
+ if(!valid){$('driftText').textContent=t('missing');return}
+ if((base||Object.keys(zero.toe).length)&&!confirm(tr('Сбросить нули и опорную серию для теста?','Reset toe zeros and reference series for the test?')))return;
+ wipe();zero.toe={};held=undoEntry=null;stopAnimation();stopTrial('idle');spread=0;
+ trial={start:clock,end:clock+12000,points:[],check:false};
+ render();
+};
+function correctYaw(y,ms){
+ if(ms<clock||ms-clock>1500){if(clock)resetSensor();stopTrial('idle')}
+ clock=ms;
+ if(verdict==='ok'&&ms-anchor>=150000){
+  stopTrial('expired');zero.toe={};if(base){lost=true;drawR()}
+ }
+ const q=trial;
+ if(!q)return y-bias*(ms-anchor)/1000;
+ const t=(ms-q.start)/1000;
+ if(t<1)return y;
+ if(q.prev!==undefined&&ms-q.prev>350){stopTrial('bad');return y}
+ q.prev=ms;
+ if(!q.check){
+  if(!q.points.length)q.y0=y;
+  q.points.push([t,wrap(y-q.y0)]);
+  if(ms<q.end)return y;
+  const n=q.points.length;
+  const avg=f=>q.points.reduce((a,p)=>a+f(...p),0)/n;
+  const x0=avg(x=>x),z0=avg((x,z)=>z);
+  const rate=avg((x,z)=>(x-x0)*(z-z0))/avg(x=>(x-x0)**2);
+  spread=0;
+  for(const [x,z] of q.points)spread=Math.max(spread,Math.abs(z-z0-rate*(x-x0)));
+  if(n<40||!Number.isFinite(rate)||Math.abs(rate)>0.5||spread>0.08){stopTrial('bad');return y}
+  q.rate=rate;q.check=true;q.end=ms+30000;q.mark=ms;q.ref=y;q.min=q.max=spread=0;
+ }
+ const residual=wrap(y-q.ref)-q.rate*(ms-q.mark)/1000;
+ q.min=Math.min(q.min,residual);q.max=Math.max(q.max,residual);spread=q.max-q.min;
+ if(ms>=q.end){
+  if(spread>0.10)stopTrial('bad');
+  else {bias=q.rate;anchor=ms;verdict='ok';trial=null}
+  zero.toe={};if(base){lost=true;drawR()}
+  if(smooth)smooth.toe=y;
+ }
+ return y;
+}
+
+function update(){driftUI();liveR();
  drawGuide();
  const a=value(),ok=a!==null;
  let state=held!==null?'frozen':valid?(ok?'ready':'cal'):!bridge?'preview':
@@ -311,14 +381,14 @@ function update(){liveR();
  $('bubble').hidden=!ok;
  if(ok)$('bubble').style.left=Math.max(4,Math.min(96,50+a*7))+'%';
 }
-window.resetSensor=()=>{if(base&&pick){lost=true;drawR()}
+window.resetSensor=()=>{stopTrial("idle");clock=0;if(base&&pick){lost=true;drawR()}
  first=true;valid=false;smooth=null;zero.toe={};start=performance.now();update();
 };
-window.onNativeSensor=(yaw,tilt,up=1)=>{
- if(![yaw,tilt,up].every(Number.isFinite))return;
+window.onNativeSensor=(yaw,tilt,up=1,ms=performance.now(),kind="")=>{
+ if(![yaw,tilt,up,ms].every(Number.isFinite))return;
  const now=performance.now();
  if(!first&&now-last>1500)resetSensor();
- last=now;first=false;valid=true;
+ last=now;first=false;valid=true;source=kind;yaw=correctYaw(yaw,ms);
  if(valid){
   if(!smooth)smooth={camber:tilt,toe:yaw};
   else {
@@ -396,7 +466,7 @@ $('rRange').oninput=liveR;
 $('take').onclick=()=>{
  if(!pick&&Object.keys(angles).length===4){playR();return}
  liveR();if($('take').disabled)return;
- if(!base){lost=false;base=pick;origin=relValue();angles[base]=0}
+ if(trial)stopTrial('idle');if(!base){lost=false;base=pick;origin=relValue();angles[base]=0}
  else {delete angles[pick];angles[pick]=deviation()}
  buzz();pick=wheels.find(w=>angles[w]===undefined)||null;drawR();
 
@@ -435,7 +505,7 @@ function render(){drawR();
 }
 $('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';store('gaLanguage',lang);$('msg').hidden=true;render()};
 for(const m of ['camber','toe'])$(m).onclick=()=>{
- if(mode!==m){relativeMode=false;mode=m;usingSaved=false;held=undoEntry=null;render()}
+ if(mode!==m){if(trial)stopTrial('idle');relativeMode=false;mode=m;usingSaved=false;held=undoEntry=null;render()}
 };
 function chooseWheel(w){
  if(w===sel)return;
@@ -445,7 +515,7 @@ document.querySelectorAll('.wheel').forEach(el=>el.onclick=()=>chooseWheel(el.da
 $('next').onclick=()=>chooseWheel(wheels[(wheels.indexOf(sel)+1)%4]);
 $('zero').onclick=()=>{
  if(!valid||!smooth||held!==null||mode==='toe'&&(practiceMode||usingSaved))return;
- stopAnimation();zero[mode][sel]=smooth[mode];update();toast('done');
+ if(trial)stopTrial('idle');stopAnimation();zero[mode][sel]=smooth[mode];update();toast('done');
 };
 $('hold').onclick=()=>{
  if(held!==null){held=undoEntry=null;stopAnimation();update();return}

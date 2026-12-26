@@ -20,6 +20,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         sensor = manager.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR);
         if (sensor == null) sensor = manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         web = new WebView(this);
+        web.setKeepScreenOn(true);
         setContentView(web);
         web.setOnApplyWindowInsetsListener((v,i) -> {
             v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(),
@@ -66,7 +67,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         int i = longAxisX ? 0 : 1;
         double yaw = Math.toDegrees(Math.atan2(matrix[i],matrix[3+i]));
         double tilt = -Math.toDegrees(Math.asin(Math.max(-1.0,Math.min(1.0,matrix[8]))));
-        web.evaluateJavascript("window.onNativeSensor && onNativeSensor("+yaw+","+tilt+","+matrix[7]+")",null);
+        web.evaluateJavascript("window.onNativeSensor && onNativeSensor("+yaw+","+tilt+","+matrix[7]+","+ (event.timestamp/1000000.0) +",'"+(sensor.getType()==Sensor.TYPE_GAME_ROTATION_VECTOR?"GAME":"RV")+"')",null);
     }
     public class AndroidBridge {
         @JavascriptInterface public void tick(){ web.post(() -> web.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)); }

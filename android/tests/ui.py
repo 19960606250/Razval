@@ -34,6 +34,10 @@ with sync_playwright() as pw:
   page.on('dialog',lambda d:d.accept())
   page.click('#clear')
   assert not run('any(records)')
+  page.click("#toe");run("onNativeSensor(10,-90,0,0)");page.click("#calibrate")
+  run("for(let i=100;i<=42000;i+=100)onNativeSensor(10+i*.00012,-90,0,i)")
+  assert run("verdict")=="ok"
+  run("resetSensor()")
   page.click("#toe");page.click("#relative");page.click("[data-r=LR]")
   for y in (179,-1,179.2,-1.2):
    run("y=>{for(let n=0;n<100;n++)onNativeSensor(y,-90,0)}",y)

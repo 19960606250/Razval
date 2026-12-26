@@ -32,9 +32,9 @@ jobs:
         with:
           gradle-version: '8.13'
       - run: gradle --no-daemon :app:assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk GarageAlignPro-1.2.5-debug.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk GarageAlignPro-1.2.6-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: GarageAlignPro-1.2.5-debug
-          path: android/GarageAlignPro-1.2.5-debug.apk
+          name: GarageAlignPro-1.2.6-debug
+          path: android/GarageAlignPro-1.2.6-debug.apk
           if-no-files-found: error
