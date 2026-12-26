@@ -329,7 +329,6 @@ $('calibrate').onclick=()=>{
  render();
 };
 function correctYaw(y,ms){
- if(ms<clock||ms-clock>1500){if(clock)resetSensor();stopTrial('idle')}
  clock=ms;
  if(verdict==='ok'&&ms-anchor>=150000){
   stopTrial('expired');zero.toe={};if(base){lost=true;drawR()}
@@ -420,7 +419,7 @@ window.resetSensor=()=>{pending=null;stopTrial("idle");clock=0;if(base&&pick){lo
 window.onNativeSensor=(yaw,tilt,up=1,ms=performance.now(),kind="")=>{
  if(![yaw,tilt,up,ms].every(Number.isFinite))return;
  const now=performance.now();
- if(!first&&now-last>1500)resetSensor();
+ if(!first&&(now-last>1500||ms<clock||ms-clock>1500))resetSensor();
  last=now;first=false;valid=true;source=kind;yaw=correctYaw(yaw,ms);
  if(valid){
   if(!smooth)smooth={camber:tilt,toe:yaw};

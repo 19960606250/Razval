@@ -191,3 +191,10 @@ for(const locale of ['ru','en']){
  b.relative.click();sample(180,100);assert.equal(r('records.toe.LF'),0);
  console.log(locale,'shared zero OK');
 }
+{
+ const {env:e,els:b,run:r}=start('ru',{});
+ e.onNativeSensor(1,0,0,120);b.toe.click();e.onNativeSensor(10,-90,0,0);b.calibrate.click();
+ for(let i=100;i<=42000;i+=100)e.onNativeSensor(10+i*.00012,-90,0,i);
+ assert.equal(r('verdict'),'ok');
+ console.log('timestamp restart OK')
+}

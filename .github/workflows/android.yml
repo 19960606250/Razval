@@ -27,7 +27,6 @@ jobs:
       - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;35.0.0"
       - run: node tests/logic.cjs
       - run: python3 -m venv "$RUNNER_TEMP/ui" && "$RUNNER_TEMP/ui/bin/pip" install playwright && "$RUNNER_TEMP/ui/bin/python" tests/ui.py
-        continue-on-error: true
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
