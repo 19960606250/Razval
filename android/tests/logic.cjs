@@ -66,7 +66,7 @@ for(const language of ['ru-RU','en-US','de-DE']){
  assert.equal(els.old.hidden,false);
  assert.equal(run('lang'),language==='ru-RU'?'ru':'en');
  assert(els.hold.disabled && els.zero.disabled);
- env.onNativeSensor(179,0,0);assert(els.zero.disabled);
+ env.onNativeSensor(179,0,0);assert(!els.zero.disabled);
  env.onNativeSensor(179,0,1);assert(!els.hold.disabled);
  els.zero.click();
  for(let i=0;i<80;i++)env.onNativeSensor(179,1,1);
@@ -126,4 +126,22 @@ for(const ref of ['LF','RF','LR','RR']){
  e.now+=800;r("smooth=null;onNativeSensor(wrap(origin+(pick[0]===base[0]?0:180)+(pick[0]==='L'?0.3:-0.3)),0)");b.take.click();
  assert.ok(b.rack.innerHTML.includes('наружу'));
  console.log(ref,'OK')
+}
+for(const locale of ['ru','en'])for(const ref of ['LF','RF','LR','RR']){
+ const {env:e,els:b,run:r}=start(locale,{});
+ const select=w=>b.rack.onclick({target:{closest:()=>({dataset:{r:w}})}});
+ const flat=y=>{for(let n=0;n<120;n++)e.onNativeSensor(y,-90,0)};
+ b.toe.click();flat(179);b.zero.click();flat(-0.6);b.hold.click();
+ assert(Math.abs(r('value()')-0.4)<1e-6);
+ b.relative.click();select(ref);flat(179);b.take.click();
+ for(const [n,angle] of [0.2,-12.5,0.4].entries()){
+  const w=r('pick');
+  flat(179+angle-(n===1?0:180));assert(!b.take.disabled);
+  b.take.click();assert(Math.abs(r('angles.'+w)-angle)<1e-6);
+ }
+ const w=r('Object.keys(angles)[1]');select(w);flat(-1);b.take.click();
+ assert(Math.abs(r('angles.'+w))<1e-6);assert.equal(r('Object.keys(angles).length'),4);
+ b.backR.click();e.resetSensor();assert.equal(r('base'),ref);assert(b.take.disabled);
+ flat(-1);b.take.click();assert.equal(r('Object.keys(angles).length'),4);
+ console.log(locale,ref,'flat OK')
 }

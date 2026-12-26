@@ -11,7 +11,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private WebView web;
     private SensorManager manager;
     private Sensor sensor;
-    private boolean listening;
+    private boolean listening, longAxisX;
     private final float[] matrix = new float[9];
 
     @Override public void onCreate(Bundle state) {
@@ -44,6 +44,11 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     @Override protected void onResume(){
         super.onResume();
+        // Sensor axes use the natural display orientation, including landscape tablets.
+        android.view.Display display = getWindowManager().getDefaultDisplay();
+        android.graphics.Point size = new android.graphics.Point();
+        display.getRealSize(size);
+        longAxisX = (size.x > size.y) != ((display.getRotation() & 1) != 0);
         listening = sensor != null && manager.registerListener(this,sensor,SensorManager.SENSOR_DELAY_GAME);
         web.evaluateJavascript("window.resetSensor && resetSensor()",null);
     }
@@ -57,8 +62,9 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override public void onSensorChanged(SensorEvent event){
         if(!listening) return;
         SensorManager.getRotationMatrixFromVector(matrix,event.values);
-        // World-space screen normal. Stable with the device upright in portrait.
-        double yaw = Math.toDegrees(Math.atan2(matrix[2],matrix[5]));
+        // Project the long edge onto the ground. Its sign is immaterial modulo 180.
+        int i = longAxisX ? 0 : 1;
+        double yaw = Math.toDegrees(Math.atan2(matrix[i],matrix[3+i]));
         double tilt = -Math.toDegrees(Math.asin(Math.max(-1.0,Math.min(1.0,matrix[8]))));
         web.evaluateJavascript("window.onNativeSensor && onNativeSensor("+yaw+","+tilt+","+matrix[7]+")",null);
     }

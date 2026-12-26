@@ -53,7 +53,7 @@ button{touch-action:manipulation;min-height:48px}button:active:enabled{transform
 [hidden]{display:none!important}
 </style></head><body>
 <main class="app">
-<header class="top"><div class="brand"><div class="logo">GA</div><div><div class="title">Garage Align Pro</div><div class="sub">Kozlov Labs · 1.2.4</div></div></div><button id="lang"></button></header>
+<header class="top"><div class="brand"><div class="logo">GA</div><div><div class="title">Garage Align Pro</div><div class="sub">Kozlov Labs · 1.2.5</div></div></div><button id="lang"></button></header>
 <div id="status" role="status"></div>
 <section class="card">
 <div class="segment"><button id="camber"></button><button id="toe"></button></div>
@@ -61,7 +61,7 @@ button{touch-action:manipulation;min-height:48px}button:active:enabled{transform
 <div id="rp" hidden>
 <div id="rStep"></div>
 <div id="rack"></div>
-<div id="rLive"></div>
+<div id="rLive"></div><div id="flatHint" style="font-size:13px;color:#bad6ee;margin-bottom:5px"></div>
 <label id="sim">Демо<input id="rRange" type="range" min="-4" max="4" step=".01" value="0"></label>
 <button class="primary" id="take"></button>
 <div class="grid2"><button id="backR"></button><button id="resetR"></button></div>
@@ -152,9 +152,9 @@ const words={
  report:['Отчёт','Report'],clear:['Сбросить','Clear'],share:['Поделиться','Share'],
  notice:['Измеряй на ровной площадке, когда машина неподвижна. Повтори каждый замер трижды. Для регулировки проверь углы на стенде.','Park on level ground and keep the vehicle stationary. Repeat each reading three times. Verify angles on an alignment rack before adjustments.'],
  camHelp:['Для калибровки нажми «Задать ноль» на проверенной вертикали. Затем приложи телефон задней стороной к планке на ободе, экраном наружу, верхом вверх. Плюс означает наклон верха наружу. Ноль на самом колесе покажет только изменение угла.','To calibrate, tap Set zero against a known vertical surface. Then hold the phone upright with its back on a straightedge across the rim, screen out. Positive means the top leans out. Zeroing on the wheel measures only changes.'],
- toeHelp:['Поставь руль прямо. Для каждого колеса задавай ноль вдоль линии, параллельной оси автомобиля. Перенеси телефон на планку у обода, экраном наружу. Плюс означает поворот по часовой стрелке сверху. Это угол направления, а не суммарное схождение.','Center the steering. For each wheel, set zero along a reference parallel to the vehicle centerline. Move the upright phone to the rim straightedge, screen outward. Positive means clockwise viewed from above. This is a heading offset, not total toe.'],
+ toeHelp:['Держи устройство горизонтально, экраном вверх. Для каждого колеса задай ноль длинной гранью вдоль линии, параллельной оси машины. Затем приложи ту же грань к планке на ободе. Плюс — по часовой стрелке сверху.','Keep the device flat, screen up. For each wheel zero the long edge along a line parallel to the vehicle centerline. Place that edge against the rim bar. Positive is clockwise from above.'],
  wait:['Ожидаю данные датчика…','Waiting for sensor data…'],missing:['Нет данных ориентации. Проверь датчики устройства.','No orientation data. Check your device sensors.'],
- upright:['Установи телефон вертикально, экраном наружу.','Hold the phone upright, screen facing out.'],
+
  ready:['● Идёт измерение','● Measuring'],cal:['Сначала задай ноль','Set zero first'],frozen:['Угол записан','Reading saved'],
  saved:['Замер сохранён','Reading saved'],done:['Ноль установлен','Zero set'],confirm:['Удалить все текущие замеры и сбросить ноль?','Clear all current readings and reset zero?'],
  empty:['Сначала сохрани замер','Save a reading first'],storage:['Хранилище недоступно. Данные останутся только до закрытия.','Storage unavailable. Data will only last for this session.'],
@@ -190,10 +190,12 @@ const fmt=(n,sign=true)=>{
  return (lang==='ru'?str.replace('.',','):str)+'°';
 };
 const difference=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?wrap(b-a):null;
+const axisDelta=x=>wrap(2*x)/2;
 function value(){
  if(held!==null)return held;
  if(!valid||!smooth)return null;
  const ref=zero[mode][sel];
+ if(mode==="toe")return Number.isFinite(ref)?axisDelta(smooth.toe-ref):null;
  return difference(ref===undefined&&mode==='camber'?0:ref,smooth[mode]);
 }
 function toast(k){
@@ -294,7 +296,7 @@ $('playTurn').onclick=()=>{
 function update(){liveR();
  drawGuide();
  const a=value(),ok=a!==null;
- let state=held!==null?'frozen':valid?(ok?'ready':'cal'):!first?'upright':!bridge?'preview':
+ let state=held!==null?'frozen':valid?(ok?'ready':'cal'):!bridge?'preview':
  (!bridge.sensorsAvailable()||performance.now()-start>3000)?'missing':'wait';
  $('status').classList.toggle('on',ok);
  $('zero').disabled=!valid||held!==null;
@@ -309,19 +311,19 @@ function update(){liveR();
  $('bubble').hidden=!ok;
  if(ok)$('bubble').style.left=Math.max(4,Math.min(96,50+a*7))+'%';
 }
-window.resetSensor=()=>{if(base&&pick){wipe();lost=true;drawR()}
+window.resetSensor=()=>{if(base&&pick){lost=true;drawR()}
  first=true;valid=false;smooth=null;zero.toe={};start=performance.now();update();
 };
 window.onNativeSensor=(yaw,tilt,up=1)=>{
  if(![yaw,tilt,up].every(Number.isFinite))return;
  const now=performance.now();
  if(!first&&now-last>1500)resetSensor();
- last=now;first=false;valid=up>0.7&&Math.abs(tilt)<45;
+ last=now;first=false;valid=true;
  if(valid){
   if(!smooth)smooth={camber:tilt,toe:yaw};
   else {
    smooth.camber+=(tilt-smooth.camber)*0.18;
-   smooth.toe=wrap(smooth.toe+wrap(yaw-smooth.toe)*0.18);
+   smooth.toe=wrap(smooth.toe+axisDelta(yaw-smooth.toe)*0.18);
   }
  }else smooth=null;
  update();
@@ -353,15 +355,15 @@ function relValue(){
 function deviation(){
  const v=relValue();
  if(v===null||!base||!pick)return null;
- return wrap(v-origin-(bridge&&pick[0]!==base[0]?180:0));
+ return axisDelta(v-origin);
 }
 function liveR(){
  if(!relativeMode)return;
- const a=deviation(),done=Object.keys(angles).length===4;
- $('take').disabled=performance.now()<lockR||!done&&(!pick||relValue()===null||base&&Math.abs(a)>10);
+ const a=deviation(),done=!pick&&Object.keys(angles).length===4;
+ $('take').disabled=!done&&(!pick||relValue()===null);
  $('rLive').textContent=done?tr('Стрелки • передний край шины','Arrows • leading tire edge'):
- !pick?tr('Нажми на колесо','Tap a wheel'):relValue()===null?tr('Установи телефон вертикально','Hold upright'):
- t(pick)+' · '+(!base?tr('Опора','Reference'):Math.abs(a)>10?tr('Проверь сторону','Check side'):fmt(a));
+ !pick?tr('Нажми на колесо','Tap a wheel'):relValue()===null?t(!bridge||bridge.sensorsAvailable()&&performance.now()-start<3000?'wait':'missing'):
+ t(pick)+' · '+(!base?tr('Опора','Reference'):fmt(a));
 }
 function drawR(){
  document.body.classList.toggle('rel',relativeMode);
@@ -369,10 +371,10 @@ function drawR(){
  $('relative').textContent=relativeMode?tr('По колесу  ✓   ·   К обычному режиму','Wheel reference ✓  ·  Exit'):tr('Схождение по опорному колесу','Use a reference wheel');
  $('rp').hidden=!relativeMode;
  if(!relativeMode)return;
- const count=Object.keys(angles).length,done=count===4;
+ const count=Object.keys(angles).length,done=!pick&&count===4;
  $('sim').hidden=!!bridge||done;
  $('sim').firstChild.nodeValue=tr('Демо','Demo');
- $('rStep').textContent='↑ '+tr('ПЕРЕД','FRONT')+' · '+(lost?tr('Сброс датчика. Выбери опору','Sensor reset. Pick reference'):!base?tr('Выбери опорное колесо','Select reference'):done?tr('До параллельности с опорой','To parallel with reference'):tr('Замер ','Reading ')+count+'/3');
+ $('rStep').textContent='↑ '+tr('ПЕРЕД','FRONT')+' · '+(lost?tr('Датчик прерывался · перепроверь опору','Sensor interrupted · recheck reference'):!base?tr('Выбери опорное колесо','Select reference'):done?tr('До параллельности с опорой','To parallel with reference'):tr('Замер ','Reading ')+Math.min(3,count)+'/3');
  $('rack').classList.remove('play');
  $('rack').innerHTML=wheels.map(w=>{
  const v=angles[w],d=-Math.round(v*100)/100,inside=(w[0]==='L'?d:-d)>0;
@@ -382,23 +384,24 @@ function drawR(){
  $('take').textContent=done?tr('Повторить анимацию','Replay'):base?tr('Зафиксировать','Capture'):tr('Задать опору · 0°','Set reference · 0°');
  $('backR').textContent=tr('Отменить замер','Undo reading');$('backR').disabled=count<2;
  $('resetR').textContent=tr('Сменить опору','New reference');
+ $('flatHint').textContent=done?tr('Сравнение с опорой · проверь на стенде','Relative angles · verify on a rack'):tr('Экран вверх · длинная грань вдоль колеса','Screen up · long edge along wheel');
  $('rInfo').textContent=tr('Как измерять · ограничения','Instructions · limits');
- $('rHelp').textContent=tr('Приложи телефон к планке на ободе вертикально, экраном наружу. Дождись стабильного показания. Между колёсами не сбрасывай ноль. В демо меняй угол ползунком. Стрелка показывает движение переднего края шины до параллельности с опорой. Углы увеличены. Опора может стоять криво, датчик даёт дрейф. Это сравнение, а не заводская норма схождения. Проверь на стенде. При выходе замеры сохраняются до перезагрузки страницы.','Hold upright against a rim bar, screen out. Wait for a stable reading. Keep the same zero. In demo use the slider. Arrows show leading edge motion to parallel, exaggerated. Reference error and drift affect results. Verify factory alignment on a rack. Switching modes retains readings until the page reloads.');
+ $('rHelp').textContent=tr('Держи устройство горизонтально, экраном вверх. Прижми длинную грань к планке на ободе. На другой стороне можно развернуть устройство на 180°. После прерывания датчика заново задай опору. Дождись стабильного показания. Между колёсами не сбрасывай ноль. В демо меняй угол ползунком. Стрелка показывает движение переднего края шины до параллельности с опорой. Углы увеличены. Опора может стоять криво, датчик даёт дрейф. Это сравнение, а не заводская норма схождения. Проверь на стенде. При выходе замеры сохраняются до перезагрузки страницы.','Keep the device flat, screen up, long edge against the rim bar. You can reverse it 180° on the other side. Reset the reference after sensor interruptions. Wait for a stable reading. Keep the same zero. In demo use the slider. Arrows show leading edge motion to parallel, exaggerated. Reference error and drift affect results. Verify factory alignment on a rack. Switching modes retains readings until the page reloads.');
  liveR();if(done)playR()
 }
 function playR(){const r=$('rack');r.classList.remove('play');void r.offsetWidth;r.classList.add('play')}
 $('relative').onclick=()=>{relativeMode=!relativeMode;render();window.scrollTo(0,0)};
-$('rack').onclick=e=>{const w=e.target.closest('button')?.dataset.r;if(!w||w===base||Object.keys(angles).length===4)return;pick=w;lost=false;buzz();drawR()};
+$('rack').onclick=e=>{const w=e.target.closest('button')?.dataset.r;if(!w||w===base)return;pick=w;buzz();drawR()};
 $('rRange').oninput=liveR;
 $('take').onclick=()=>{
- if(Object.keys(angles).length===4){playR();return}
+ if(!pick&&Object.keys(angles).length===4){playR();return}
  liveR();if($('take').disabled)return;
- if(!base){base=pick;origin=relValue();angles[base]=0}
+ if(!base){lost=false;base=pick;origin=relValue();angles[base]=0}
  else {delete angles[pick];angles[pick]=deviation()}
  buzz();pick=wheels.find(w=>angles[w]===undefined)||null;drawR();
- $('take').disabled=true; const end=performance.now()+650; lockR=end; setTimeout(liveR,670)
+
 };
-let lockR=0;
+
 $('backR').onclick=()=>{pick=Object.keys(angles).pop();delete angles[pick];drawR()};
 $('resetR').onclick=()=>{if(!base||confirm(tr('Сбросить опору и замеры?','Clear reference and readings?'))){wipe();drawR()}};
 
