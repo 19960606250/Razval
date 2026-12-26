@@ -51,9 +51,10 @@ button{touch-action:manipulation;min-height:48px}button:active:enabled{transform
 #rp summary{padding:10px;color:#aec4db}#rHelp{text-align:left;line-height:1.5}
 @media(max-height:640px){.rel .top{display:none}.rel #rStep,.rel #rLive{padding:4px 0}#rack button{min-height:78px}#relative{min-height:44px}#rp button:not(#take){font-size:12px}#rLive{font-size:14px}}
 [hidden]{display:none!important}
+#measurement + #axles{padding:2px 0;border:0;background:transparent}#measurement + #axles .wheel{width:38%}#measurement + #axles .wheel small{line-height:1.05}
 </style></head><body>
 <main class="app">
-<header class="top"><div class="brand"><div class="logo">GA</div><div><div class="title">Garage Align Pro</div><div class="sub">Kozlov Labs · 1.2.6</div></div></div><button id="lang"></button></header>
+<header class="top"><div class="brand"><div class="logo">GA</div><div><div class="title">Garage Align Pro</div><div class="sub">Kozlov Labs · 1.2.7</div></div></div><button id="lang"></button></header>
 <div id="status" role="status"></div>
 <section class="card">
 <div class="segment"><button id="camber"></button><button id="toe"></button></div>
@@ -71,7 +72,7 @@ button{touch-action:manipulation;min-height:48px}button:active:enabled{transform
 <div id="switchGuide" class="grid2" hidden style="margin-top:10px"><button id="measureMode"></button><button id="practiceMode"></button></div>
 <div id="measurement"><div class="readout"><div id="label" class="label"></div><div class="angle"><span id="num">—</span><small>°</small></div><div class="gauge"><div id="bubble" class="bubble" hidden></div></div></div>
 <div class="grid2"><button id="zero" class="blue"></button><button id="hold" class="primary"></button></div>
-<div id="reference"></div><button id="undo" hidden></button></div><section id="guide" hidden>
+<div id="reference"></div><div id="autoNote" hidden style="text-align:center;color:#68e2be;padding:5px"></div><button id="undo" hidden></button></div><section id="guide" hidden>
 <div id="guideTitle"></div><button id="useSaved" style="width:100%;margin-top:8px" hidden></button>
 <svg viewBox="0 0 304 200" aria-hidden="true">
 <defs>
@@ -101,7 +102,7 @@ button{touch-action:manipulation;min-height:48px}button:active:enabled{transform
 <div id="simNote"></div>
 <div class="hint" id="guideCaution"></div>
 </section><p id="hint" class="hint"></p></section>
-<section class="card"><div class="car">
+<section class="card" id="axles"><div class="car">
 <div class="front" id="front"></div><div class="rear" id="rear"></div>
 <svg viewBox="0 0 90 180" aria-hidden="true" fill="#152c40" stroke="#537993" stroke-width="1.6">
 <path d="M10 21Q12 6 27 5Q45 2 63 5Q78 6 80 21L84 52L81 151Q80 173 66 175H24Q10 173 9 151L6 52Z"/>
@@ -147,13 +148,13 @@ const words={
  choose:['Выбери колесо на схеме. «Зафиксировать» сразу запишет угол в его ячейку.','Select a wheel. Capture saves the angle to that wheel immediately.'],
  next:['Следующее колесо','Next wheel'],undo:['Отменить запись','Undo capture'],
  vertical:['Ноль по вертикали датчика','Sensor vertical reference'],
- offset:['Свой ноль','Custom zero'],needed:['Задай ноль для этого колеса','Set a reference for this wheel'],
+ offset:['Свой ноль','Custom zero'],needed:['Задай общий ноль','Set shared zero'],
  
  frontDiff:['Передние · правое − левое','Front · right − left'],rearDiff:['Задние · правое − левое','Rear · right − left'],
  report:['Отчёт','Report'],clear:['Сбросить','Clear'],share:['Поделиться','Share'],
  notice:['Измеряй на ровной площадке, когда машина неподвижна. Повтори каждый замер трижды. Для регулировки проверь углы на стенде.','Park on level ground and keep the vehicle stationary. Repeat each reading three times. Verify angles on an alignment rack before adjustments.'],
  camHelp:['Для калибровки нажми «Задать ноль» на проверенной вертикали. Затем приложи телефон задней стороной к планке на ободе, экраном наружу, верхом вверх. Плюс означает наклон верха наружу. Ноль на самом колесе покажет только изменение угла.','To calibrate, tap Set zero against a known vertical surface. Then hold the phone upright with its back on a straightedge across the rim, screen out. Positive means the top leans out. Zeroing on the wheel measures only changes.'],
- toeHelp:['Держи устройство горизонтально, экраном вверх. Для каждого колеса задай ноль длинной гранью вдоль линии, параллельной оси машины. Затем приложи ту же грань к планке на ободе. Плюс — по часовой стрелке сверху.','Keep the device flat, screen up. For each wheel zero the long edge along a line parallel to the vehicle centerline. Place that edge against the rim bar. Positive is clockwise from above.'],
+ toeHelp:['Держи устройство горизонтально, экраном вверх. Один раз задай ноль вдоль линии, параллельной оси машины. Приложи длинную грань к планке на ободе и нажми колесо на схеме. Дождись галочки. Плюс — по часовой стрелке сверху.','Keep the device flat, screen up. Zero once parallel to the vehicle centerline. Place the long edge against the rim bar, tap the wheel and wait for the check mark. Positive is clockwise from above.'],
  wait:['Ожидаю данные датчика…','Waiting for sensor data…'],missing:['Нет данных ориентации. Проверь датчики устройства.','No orientation data. Check your device sensors.'],
 
  ready:['● Идёт измерение','● Measuring'],cal:['Сначала задай ноль','Set zero first'],frozen:['Угол записан','Reading saved'],
@@ -363,6 +364,29 @@ function correctYaw(y,ms){
  return y;
 }
 
+let pending=null;
+function arm(w){
+ pending=null;
+ if(mode!=='toe'||relativeMode||practiceMode||usingSaved||trial||!valid||!Number.isFinite(zero.toe[w]))return;
+ pending={w,after:clock+400,from:null};
+}
+function trackWheel(){
+ const p=pending;
+ if(!p)return;
+ if(mode!=='toe'||relativeMode||practiceMode||usingSaved||sel!==p.w||trial||!valid||value()===null||clock-p.after>15000){pending=null;return}
+ if(clock<p.after)return;
+ const a=value();
+ if(p.from===null||clock-p.last>250||Math.max(p.max,a)-Math.min(p.min,a)>0.05){
+  p.from=clock;p.min=p.max=a;p.sum=0;p.n=0;
+ }
+ p.last=clock;p.min=Math.min(p.min,a);p.max=Math.max(p.max,a);
+ p.sum+=a;p.n++;
+ if(clock-p.from<1200||p.n<8)return;
+ pending=null;
+ undoEntry={previous:records.toe[sel]};
+ records.toe[sel]=p.sum/p.n;store(key,records);buzz();render();toast('saved');
+}
+
 function update(){driftUI();liveR();
  drawGuide();
  const a=value(),ok=a!==null;
@@ -374,14 +398,23 @@ function update(){driftUI();liveR();
  const ref=zero[mode][sel];
  $('reference').textContent=Number.isFinite(ref)?t('offset')+' · '+fmt(ref):t(mode==='camber'?'vertical':'needed');
  $('status').textContent=t(sel)+' · '+t(mode==='toe'&&practiceMode?'practiceStatus':usingSaved?'savedAngle':state);
- $('undo').hidden=!undoEntry||held===null;
+ $('undo').hidden=!undoEntry;
+ $('hold').hidden=mode==='toe';
+ $('zero').style.gridColumn=mode==='toe'?'1 / -1':'auto';
+ $('autoNote').hidden=mode!=='toe';
+ if(mode==='toe'){
+  $('zero').textContent=tr('Задать общий ноль','Set shared zero');
+  $('zero').disabled=!valid||!!trial;
+  $('reference').textContent=Number.isFinite(ref)?tr('Общий ноль','Shared zero')+' · '+fmt(ref):tr('Задай ноль один раз','Set zero once');
+  $('autoNote').textContent=trial?tr('Идёт тест на столе','Table test running'):pending?t(sel)+tr(' · Держи неподвижно…',' · Hold still…'):undoEntry?('✓ '+t(sel)+' · '+fmt(records.toe[sel])):tr('Приложи к колесу и нажми его на схеме','Position at the wheel, then tap it below');
+ }
  $('undo').textContent=t('undo')+' · '+t(sel);
  $('hold').textContent=t(held===null?'hold':'resume');
  $('num').textContent=fmt(a).replace('°','');
  $('bubble').hidden=!ok;
  if(ok)$('bubble').style.left=Math.max(4,Math.min(96,50+a*7))+'%';
 }
-window.resetSensor=()=>{stopTrial("idle");clock=0;if(base&&pick){lost=true;drawR()}
+window.resetSensor=()=>{pending=null;stopTrial("idle");clock=0;if(base&&pick){lost=true;drawR()}
  first=true;valid=false;smooth=null;zero.toe={};start=performance.now();update();
 };
 window.onNativeSensor=(yaw,tilt,up=1,ms=performance.now(),kind="")=>{
@@ -396,7 +429,7 @@ window.onNativeSensor=(yaw,tilt,up=1,ms=performance.now(),kind="")=>{
    smooth.toe=wrap(smooth.toe+axisDelta(yaw-smooth.toe)*0.18);
   }
  }else smooth=null;
- update();
+ trackWheel();update();
 };
 setInterval(()=>{if(!first&&performance.now()-last>1500)resetSensor();else if(first)update()},500);
 function lines(d,old=false){
@@ -475,7 +508,7 @@ $('take').onclick=()=>{
 $('backR').onclick=()=>{pick=Object.keys(angles).pop();delete angles[pick];drawR()};
 $('resetR').onclick=()=>{if(!base||confirm(tr('Сбросить опору и замеры?','Clear reference and readings?'))){wipe();drawR()}};
 
-function render(){drawR();
+function render(){pending=null;drawR();
  document.documentElement.lang=lang;
  $('lang').textContent=lang==='ru'?'EN':'RU';
  $('lang').setAttribute('aria-label',lang==='ru'?'English':'Русский');
@@ -484,6 +517,13 @@ function render(){drawR();
   $(k).classList.toggle('active',mode===k);$(k).setAttribute('aria-pressed',mode===k);
  }
  guideSetup();
+ const auto=mode==='toe'&&!practiceMode&&!usingSaved&&!relativeMode;
+ if(auto)$('choose').textContent=tr('Автозапись после 1,2 с покоя. Для повторного замера нажми колесо ещё раз.','Auto-save after 1.2 s at rest. Tap the wheel again to remeasure.');
+ const axles=$('axles');
+ if(axles&&axles.parentNode){
+  if(auto)$('measurement').after(axles);
+  else $('report').closest('section').before(axles);
+ }
  $('hint').hidden=mode==='toe'&&(practiceMode||usingSaved);
  $('choose').hidden=mode==='toe'&&practiceMode;
  $('hint').textContent=t(mode==='camber'?'camHelp':'toeHelp');
@@ -508,16 +548,24 @@ for(const m of ['camber','toe'])$(m).onclick=()=>{
  if(mode!==m){if(trial)stopTrial('idle');relativeMode=false;mode=m;usingSaved=false;held=undoEntry=null;render()}
 };
 function chooseWheel(w){
- if(w===sel)return;
- sel=w;usingSaved=false;held=undoEntry=null;$('msg').hidden=true;render();
+ if(w===sel&&mode!=='toe')return;
+ sel=w;usingSaved=false;held=undoEntry=null;$('msg').hidden=true;render();arm(w);update();
 }
 document.querySelectorAll('.wheel').forEach(el=>el.onclick=()=>chooseWheel(el.dataset.w));
 $('next').onclick=()=>chooseWheel(wheels[(wheels.indexOf(sel)+1)%4]);
 $('zero').onclick=()=>{
  if(!valid||!smooth||held!==null||mode==='toe'&&(practiceMode||usingSaved))return;
- if(trial)stopTrial('idle');stopAnimation();zero[mode][sel]=smooth[mode];update();toast('done');
+ if(trial)return;stopAnimation();pending=null;
+ if(mode==='toe'){
+  if(trial)return;
+  if(Object.keys(records.toe).length&&!confirm(tr('Новый общий ноль очистит записанные углы схождения. Продолжить?','A new shared zero clears saved toe readings. Continue?')))return;
+  records.toe={};store(key,records);undoEntry=null;
+  for(const w of wheels)zero.toe[w]=smooth.toe;
+  render();
+ }else zero[mode][sel]=smooth[mode];
+ update();toast('done');
 };
-$('hold').onclick=()=>{
+$('hold').onclick=()=>{if(mode==='toe')return;
  if(held!==null){held=undoEntry=null;stopAnimation();update();return}
  const v=value();if(v===null||mode==='toe'&&(practiceMode||usingSaved))return;
  undoEntry={previous:records[mode][sel]};

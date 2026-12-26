@@ -19,6 +19,10 @@ function start(language,store){
  env.requestAnimationFrame=f=>env.frame=f;env.window=env;vm.createContext(env);vm.runInContext(script,env);
  return {env,els,wheels,run:s=>vm.runInContext(s,env)};
 }
+function auto(e,ww,i,y){
+ ww[i].click();
+ for(let n=0;n<110;n++){e.now+=20;e.onNativeSensor(y,-90,0,e.now)}
+}
 for(const language of ['ru-RU','en-US','de-DE']){
  {
   const {els:b,env:e,run:r,wheels:ww}=start(language,{});
@@ -40,7 +44,7 @@ for(const language of ['ru-RU','en-US','de-DE']){
    b.goal.value='-0.10';b.goal.oninput();assert(!b.playTurn.disabled);
   }
   b.measureMode.click();assert.equal(b.goal.value,'');
-  e.onNativeSensor(0,0);b.zero.click();e.onNativeSensor(1,0);b.hold.click();
+  e.onNativeSensor(0,0);b.zero.click();e.onNativeSensor(1,0);auto(e,ww,3,1);
   b.goal.value='0';b.goal.oninput();b.useSaved.click();
   assert(r('usingSaved'));assert.equal(r('sourceAngle()'),r('records.toe.RR'));
   b.practiceMode.click();assert.equal(b.goal.value,'-0.10');
@@ -74,21 +78,21 @@ for(const language of ['ru-RU','en-US','de-DE']){
  assert(Math.abs(run('records.camber.LF')-1)<0.001);
  els.toe.click();assert(els.hold.disabled);els.zero.click();
  for(let i=0;i<80;i++)env.onNativeSensor(-179,0,1);
- els.hold.click();assert(Math.abs(run('records.toe.LF')-2)<0.001);
- wheels[1].click();assert(els.hold.disabled);
- els.zero.click();els.hold.click();assert.equal(run('records.toe.RF'),0);
+ auto(env,wheels,0,-179);assert(Math.abs(run('records.toe.LF')-2)<0.001);
+ wheels[1].click();assert(els.hold.hidden);
+ auto(env,wheels,1,-179);assert(Math.abs(run('records.toe.RF')-2)<.001);
  els.report.click();els.lang.click();els.share.click();
  assert.equal(env.reportOut.ru,language!=='ru-RU');
  assert(env.reportOut.text.includes(language==='ru-RU'?'Front left':'Переднее левое'));
  assert(!env.reportOut.text.includes('undefined'));
- env.now=1700;env.tick();assert.equal(run('value()'),0);
+ env.now+=1700;env.tick();assert.equal(run('value()'),null);
  els.hold.click();assert(els.hold.disabled);
  const next=start(language,store);
  assert.equal(next.run('lang'),run('lang'));assert(next.run('any(records)'));
  next.els.clear.click();assert(!next.run('any(records)'));assert(next.run('any(legacy)'));
  const test=start(language,{});
  const {els:b,env:e,run:r}=test;
- for(const m of ['camber','toe']){
+ for(const m of ['camber']){
   b[m].click();
   for(let i=0;i<4;i++){
    const sample=a=>{for(let j=0;j<100;j++)e.onNativeSensor(a,a,1)};
@@ -131,7 +135,7 @@ for(const locale of ['ru','en'])for(const ref of ['LF','RF','LR','RR']){
  const {env:e,els:b,run:r}=start(locale,{});
  const select=w=>b.rack.onclick({target:{closest:()=>({dataset:{r:w}})}});
  const flat=y=>{for(let n=0;n<120;n++)e.onNativeSensor(y,-90,0)};
- b.toe.click();flat(179);b.zero.click();flat(-0.6);b.hold.click();
+ b.toe.click();flat(179);b.zero.click();flat(-0.6);
  assert(Math.abs(r('value()')-0.4)<1e-6);
  b.relative.click();select(ref);flat(179);b.take.click();
  for(const [n,angle] of [0.2,-12.5,0.4].entries()){
@@ -166,4 +170,24 @@ for(const speed of [0,0.14,-0.21,'jump','change','stop']){
  for(let i=107050;i<=112000;i+=50)sample(i,180.25);
  assert(Math.abs(r('deviation()')-.2)<0.001);
  console.log('bias test OK',speed)
+}
+
+for(const locale of ['ru','en']){
+ const {env:e,els:b,run:r,wheels:w}=start(locale,{});
+ b.toe.click();e.onNativeSensor(179,-90,0);b.zero.click();assert(b.hold.hidden);
+ const sample=(a,n)=>{for(let i=0;i<n;i++){e.now+=20;e.onNativeSensor(a,-90,0)}};
+ sample(179,100);assert(!r('any(records)'));
+ for(let i=0;i<4;i++){
+  const angle=179+(i%2?180:0)+i*.2;
+  sample(angle,100);auto(e,w,i,angle);
+  assert(Math.abs(r('records.toe[wheels['+i+']]')-i*.2)<.001);
+  assert.equal(r('Object.keys(records.toe).length'),i+1);
+ }
+ sample(178,150);assert(Math.abs(r('records.toe.RR')-.6)<.001);
+ auto(e,w,3,178);assert(Math.abs(r('records.toe.RR')+1)<.001);
+ b.undo.click();assert(Math.abs(r('records.toe.RR')-.6)<.001);
+ w[0].click();for(let i=0;i<110;i++)sample(179+i*.01,1);
+ assert.equal(r('records.toe.LF'),0);
+ b.relative.click();sample(180,100);assert.equal(r('records.toe.LF'),0);
+ console.log(locale,'shared zero OK');
 }

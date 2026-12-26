@@ -8,12 +8,12 @@ android {
         applicationId = "com.garagealign.pro"
         minSdk = 23
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.2.6"
+        versionCode = 10
+        versionName = "1.2.7"
     }
 
     buildTypes {
-        debug { applicationIdSuffix = ".test126" }
+        debug { applicationIdSuffix = ".test127" }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

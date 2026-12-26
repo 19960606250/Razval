@@ -19,10 +19,13 @@ with sync_playwright() as pw:
   assert page.is_enabled('#hold')
   run("$('zero').click();for(let i=0;i<70;i++)onNativeSensor(179,5);$('hold').click();onNativeSensor(179,8)")
   assert abs(run('records.camber.LF')-1)<0.001
-  run("$('toe').click();$('zero').click();for(let i=0;i<70;i++)onNativeSensor(-179,1);$('hold').click()")
+  run("$('toe').click();$('zero').click();for(let i=0;i<70;i++)onNativeSensor(-179,1)")
+  assert not page.is_visible('#hold')
+  page.click('.lf')
+  run('for(let i=1;i<=120;i++)onNativeSensor(-179,-90,0,clock+20)')
   assert abs(run('records.toe.LF')-2)<0.001
   run("document.querySelector('.rf').click()")
-  assert page.is_disabled('#hold')
+  assert page.is_hidden('#hold')
   run("$('report').click();$('lang').click();$('share').click()")
   assert run("result[1]")== (not ru)
   assert ('Front left' if ru else 'Переднее левое') in run('result[0]')
