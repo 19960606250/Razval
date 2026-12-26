@@ -1,0 +1,129 @@
+const fs=require("fs"),vm=require("vm"),assert=require("node:assert/strict");
+const html=fs.readFileSync(process.argv[2]||__dirname+'/../app/src/main/assets/index.html','utf8');
+const script=html.split('<script>')[1].split('</script>')[0];
+assert(!/buyPro|restorePro|isPro|requirePro|billingclient/.test(html));
+function element(){
+ const kids={};
+ return {style:{},firstChild:{},classList:{toggle(){},remove(){},add(){}},setAttribute(){},scrollIntoView(){},
+  click(){if(!this.disabled)this.onclick()},querySelector(k){return kids[k]??={}}};
+}
+function start(language,store){
+ const els=Object.fromEntries(Array.from(html.matchAll(/ id="(\w+)"/g),m=>[m[1],element()]));
+ for(const k of ['old','reportBox','bubble','msg'])els[k].hidden=true;
+ if(els.slider)els.slider.value='0';
+ const wheels=Array.from(html.matchAll(/data-w="(\w+)"/g),m=>Object.assign(element(),{dataset:{w:m[1]}}));
+ const env={scrollTo(){},document:{body:element(),getElementById:id=>els[id],querySelectorAll:()=>wheels,documentElement:{}},
+ navigator:{language},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},
+ AndroidApp:{sensorsAvailable:()=>true,share:(text,ru)=>env.reportOut={text,ru}},
+ performance:{now:()=>env.now},now:0,setInterval:f=>env.tick=f,confirm:()=>true,clearTimeout(){},setTimeout(){}};
+ env.requestAnimationFrame=f=>env.frame=f;env.window=env;vm.createContext(env);vm.runInContext(script,env);
+ return {env,els,wheels,run:s=>vm.runInContext(s,env)};
+}
+for(const language of ['ru-RU','en-US','de-DE']){
+ {
+  const {els:b,env:e,run:r,wheels:ww}=start(language,{});
+  b.toe.click();b.practiceMode.click();
+  for(let i=0;i<4;i++){
+   ww[i].click();
+   const sign=i%2===0?1:-1;
+   b.goal.value='0,10';b.goal.oninput();
+   b.practice.value=-0.6*sign;b.practice.oninput();
+   assert.equal(r('correction(sel,sourceAngle(),targetValue()).delta'),sign*0.7);
+   assert.equal(r('correction(sel,sourceAngle(),targetValue()).inward'),true);
+   b.playTurn.click();e.frame(700);assert(Math.abs(r('animationAngle')+sign*0.25)<0.001);
+   e.frame(1400);assert.equal(r('animationAngle'),sign*0.1);
+   assert.equal(b.motion.textContent,r("t('align')"));
+   assert(!r('any(records)'));
+   b.practice.value=sign*0.6;b.practice.oninput();
+   assert.equal(r('correction(sel,sourceAngle(),targetValue()).inward'),false);
+   b.goal.value='bad';b.goal.oninput();assert(b.playTurn.disabled);
+   b.goal.value='-0.10';b.goal.oninput();assert(!b.playTurn.disabled);
+  }
+  b.measureMode.click();assert.equal(b.goal.value,'');
+  e.onNativeSensor(0,0);b.zero.click();e.onNativeSensor(1,0);b.hold.click();
+  b.goal.value='0';b.goal.oninput();b.useSaved.click();
+  assert(r('usingSaved'));assert.equal(r('sourceAngle()'),r('records.toe.RR'));
+  b.practiceMode.click();assert.equal(b.goal.value,'-0.10');
+  b.measureMode.click();assert.equal(b.goal.value,'0');
+ }
+ if(html.includes('id="slider"')){
+  const store={};
+  const {els,run,wheels}=start(language,store);
+  els.measureMode.click();els.camber.click();
+  const move=x=>{els.slider.value=String(x);els.slider.oninput()};
+  move(1.7);els.hold.click();move(-2.2);
+  assert.equal(run('fmt(value())'),language==='ru-RU'?'+1,70°':'+1.70°');
+  wheels[1].click();els.hold.click();
+  assert(Math.abs(run('records.camber.RF')+2.2)<0.001);
+  els.toe.click();assert(els.hold.disabled);move(0);els.zero.click();move(1.2);els.hold.click();
+  assert(Math.abs(run('records.toe.RF')-1.2)<0.001);
+  const next=start(language,store);
+  assert(Math.abs(next.run('records.camber.LF')-1.7)<0.001);
+  console.log(language,'demo OK');continue;
+ }
+ const store={garageAlignAndroidV1:'{"camber":{"LF":0.5}}'};
+ let {env,els,wheels,run}=start(language,store);
+ assert.equal(els.old.hidden,false);
+ assert.equal(run('lang'),language==='ru-RU'?'ru':'en');
+ assert(els.hold.disabled && els.zero.disabled);
+ env.onNativeSensor(179,0,0);assert(els.zero.disabled);
+ env.onNativeSensor(179,0,1);assert(!els.hold.disabled);
+ els.zero.click();
+ for(let i=0;i<80;i++)env.onNativeSensor(179,1,1);
+ els.hold.click();env.onNativeSensor(179,5,1);
+ assert(Math.abs(run('records.camber.LF')-1)<0.001);
+ els.toe.click();assert(els.hold.disabled);els.zero.click();
+ for(let i=0;i<80;i++)env.onNativeSensor(-179,0,1);
+ els.hold.click();assert(Math.abs(run('records.toe.LF')-2)<0.001);
+ wheels[1].click();assert(els.hold.disabled);
+ els.zero.click();els.hold.click();assert.equal(run('records.toe.RF'),0);
+ els.report.click();els.lang.click();els.share.click();
+ assert.equal(env.reportOut.ru,language!=='ru-RU');
+ assert(env.reportOut.text.includes(language==='ru-RU'?'Front left':'Переднее левое'));
+ assert(!env.reportOut.text.includes('undefined'));
+ env.now=1700;env.tick();assert.equal(run('value()'),0);
+ els.hold.click();assert(els.hold.disabled);
+ const next=start(language,store);
+ assert.equal(next.run('lang'),run('lang'));assert(next.run('any(records)'));
+ next.els.clear.click();assert(!next.run('any(records)'));assert(next.run('any(legacy)'));
+ const test=start(language,{});
+ const {els:b,env:e,run:r}=test;
+ for(const m of ['camber','toe']){
+  b[m].click();
+  for(let i=0;i<4;i++){
+   const sample=a=>{for(let j=0;j<100;j++)e.onNativeSensor(a,a,1)};
+   sample(i);b.zero.click();sample(2*i+1);b.hold.click();sample(10);
+   assert(Math.abs(r('value()')-i-1)<0.001);
+   assert(Math.abs(r('records[mode][sel]')-i-1)<0.001);
+   b.next.click();
+  }
+  for(let i=0;i<4;i++){
+   assert(Math.abs(r('zero[mode][sel]')-i)<0.001);
+   assert(Math.abs(r('records[mode][sel]')-i-1)<0.001);
+   b.next.click();
+  }
+  b.hold.click();b.undo.click();assert(Math.abs(r('records[mode].LF')-1)<0.001);
+ }
+ console.log(language,'OK');
+}
+for(const ref of ['LF','RF','LR','RR']){
+ const {els:b,env:e,run:r}=start('ru-RU',{});
+ b.toe.click();b.relative.click();
+ r("pick='"+ref+"';onNativeSensor(179,0)");
+ b.take.click();assert.equal(r('base'),ref);
+ e.confirm=()=>{throw Error('Unexpected confirmation')};
+ b.relative.click();assert.equal(r('relativeMode'),false);
+ b.relative.click();assert.equal(r('base'),ref);
+ b.camber.click();b.toe.click();b.relative.click();assert.equal(r('base'),ref);
+ for(let i=0;i<3;i++){
+  e.now+=800;
+  r("smooth=null;onNativeSensor(wrap(origin+(pick[0]===base[0]?0:180)+(pick[0]==='L'?-0.3:0.3)),0)");
+  b.take.click()
+ }
+ assert.equal(r("Object.keys(angles).length"),4);
+ assert.equal((b.rack.innerHTML.match(/внутрь/g)||[]).length,3);
+ b.backR.click();assert.equal(r("Object.keys(angles).length"),3);
+ e.now+=800;r("smooth=null;onNativeSensor(wrap(origin+(pick[0]===base[0]?0:180)+(pick[0]==='L'?0.3:-0.3)),0)");b.take.click();
+ assert.ok(b.rack.innerHTML.includes('наружу'));
+ console.log(ref,'OK')
+}

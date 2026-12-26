@@ -1,0 +1,1 @@
+-keepclassmembers class com.garagealign.pro.MainActivity$AndroidBridge { public *; }
