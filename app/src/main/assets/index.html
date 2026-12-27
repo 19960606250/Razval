@@ -1,0 +1,599 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kozlov Align</title>
+<style>
+:root{--bg:#070b12;--panel:#101923;--line:#293a4d;--text:#f4f8fc;--muted:#91a4b8;--green:#38e07b;--blue:#4da3ff;--yellow:#ffd166;--red:#ff5f7a}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:radial-gradient(circle at 50% -10%,#1c4163,#070b12 46%);color:var(--text);font-family:Roboto,Arial,sans-serif}.app{max-width:540px;margin:auto;padding:18px 14px 105px}.top{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;gap:11px;align-items:center}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--green),var(--blue));display:grid;place-items:center;color:#041017;font-weight:950}.title{font-size:21px;font-weight:900}.sub,.hint{font-size:12px;color:var(--muted);line-height:1.45}.status{padding:7px 9px;border:1px solid var(--line);border-radius:20px;font-size:11px;color:var(--muted)}.status.on{background:var(--green);color:#031109}.card{margin:13px 0;padding:16px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(180deg,#162231f2,#0c131df2);box-shadow:0 15px 40px #0007}.segment,.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.segment{background:#08101a;padding:5px;border-radius:18px}.segment button{background:transparent;color:var(--muted)}.segment button.active{background:#29415d;color:white}.readout{text-align:center}.label{font-size:13px;color:var(--muted);margin-top:16px}.angle{font-size:72px;font-weight:950;letter-spacing:-5px}.angle small{font-size:28px}.gauge{height:40px;background:#07101a;border:1px solid var(--line);border-radius:30px;position:relative;overflow:hidden}.gauge:before{content:"";position:absolute;left:50%;height:100%;width:2px;background:#60758b}.bubble{position:absolute;top:5px;left:calc(50% - 14px);width:28px;height:28px;border-radius:50%;background:var(--green);transition:.1s}.btn,button{border:0;border-radius:16px;padding:14px 9px;font-weight:850;font-size:15px;background:#1c2a39;color:white}.primary{background:var(--green);color:#031109}.blue{background:var(--blue);color:#06101e}.danger{background:#35121d;color:#ffb5c1;border:1px solid #6a3042}.car{position:relative;height:330px}.body{position:absolute;left:34%;right:34%;top:35px;bottom:35px;border:2px solid #3b5066;border-radius:45px;background:#0b1520}.wheel{position:absolute;width:116px;height:76px;border:2px solid #3a5068;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:23px}.wheel small{font-size:10px;color:var(--muted);margin-top:4px}.wheel.sel{outline:3px solid var(--blue)}.wheel.ok{border-color:var(--green)}.wheel.warn{border-color:var(--yellow)}.wheel.bad{border-color:var(--red)}.lf{left:0;top:45px}.rf{right:0;top:45px}.lr{left:0;bottom:45px}.rr{right:0;bottom:45px}.front,.rear{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted)}.front{top:5px}.rear{bottom:5px}.row{display:flex;justify-content:space-between;padding:11px;border-bottom:1px solid #233244}.row:last-child{border:0}.val{font-weight:900}.green{color:var(--green)}.yellow{color:var(--yellow)}.red{color:var(--red)}.report{white-space:pre-wrap;background:#050a10;border:1px solid var(--line);padding:12px;border-radius:15px;font:12px monospace;display:none}.bottom{position:fixed;bottom:0;left:0;right:0;padding:18px 14px;background:linear-gradient(transparent,#070b12 22%)}.bottom>div{max-width:540px;margin:auto}.notice{font-size:12px;color:var(--muted);padding:10px;border:1px dashed #3a5068;border-radius:14px;margin-top:12px}
+body{background:#080f18;color:#eef5fc}.card{border-radius:20px;padding:14px;margin:12px 0;box-shadow:none}
+.logo{border-radius:12px;width:38px;height:38px}.title{font-size:18px}.brand{gap:8px}
+button{cursor:pointer;min-height:44px;font-size:14px;padding:10px 6px;border-radius:12px}
+button:disabled{opacity:.45;cursor:default}button:active:enabled{filter:brightness(1.3)}
+#lang{border:1px solid #435c73;min-width:50px;color:#bcdaff;background:#122235}
+#status{font-size:12px;color:#ffc579;margin:12px 0 0;line-height:1.45}
+#status.on{color:var(--green)}.angle{font:700 clamp(39px,13vw,65px) Arial;letter-spacing:-2px;padding:4px 0}
+.hint,.notice{font-size:13px;line-height:1.5;color:#bbcbd9}.gauge{height:26px;margin:5px 0 14px;background:repeating-linear-gradient(90deg,#283a49 0 1px,#09121b 1px 5%)}
+.gauge:before{background:#e1eeff}.bubble{width:14px;height:14px;transform:translateX(-50%);left:50%;transition:left .08s linear}
+.car{height:217px;margin:10px 0}.wheel{width:35%;height:72px;padding:2px;font-size:clamp(15px,4.5vw,21px);font-variant-numeric:tabular-nums}
+.wheel small{font-size:12px;color:#d3e2ed;font-weight:500}.wheel.sel{background:#153956;outline:none;border-color:#60bdff}
+.lf,.rf{top:20px}.lr,.rr{bottom:20px}.car svg{position:absolute;left:36%;width:28%;top:22px;height:174px}
+.row{font-size:14px;padding:10px 1px;gap:8px}.val{color:#a6dcff}.bottom{padding:12px 14px;background:#09121bf7;border-top:1px solid var(--line)}
+.bottom>div{max-width:512px}.report{display:block;font:14px/1.55 monospace;overflow-wrap:anywhere}
+[hidden]{display:none!important}#msg{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);max-width:92%;background:#cce8ff;color:#081826;border-radius:12px;padding:12px;text-align:center}
+@media(max-width:350px){.title{font-size:16px}.logo{display:none}.card{padding:10px}.wheel small{font-size:11px}}
+#reference{font-size:13px;color:#b5cde6;text-align:center;margin-top:10px}
+#undo{width:100%;margin-top:8px;color:#c9e3ff}
+#label{font-weight:bold;color:#c5e5ff;font-size:15px}
+.wheel small{line-height:1.1}#msg{pointer-events:none}
+@media(max-width:380px){.wheel{width:36%}.wheel small{font-size:11px}.grid2 button{font-size:13px}}
+#guide{margin:12px 0;padding:12px;border-radius:16px;background:#081421;border:1px solid #294860}
+#guideTitle{font-size:14px;font-weight:bold;color:#accbe8}
+#guide svg{display:block;width:100%;max-width:340px;margin:auto}
+#guide input[type=text]{width:90px;padding:9px 3px;background:#11293e;border:1px solid #5685ac;color:white;text-align:center;font:600 17px sans-serif;border-radius:9px}
+#guide label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+#motion{text-align:center;font-size:18px;font-weight:700;color:#65dbc6;margin:6px 0}
+#moveBy,#simNote{text-align:center;color:#c1d3e6;font-size:13px;line-height:1.45}
+#playTurn{width:100%;margin:10px 0}
+#guide input[type=range]{width:100%;accent-color:#64d5ff;margin:12px 0}
+#goalLine{stroke-dasharray:5 4}
+#guide .hint{margin:7px 0}
+#relative,#take{width:100%;margin-top:7px;min-height:50px}
+body.rel #previewControl,body.rel #status,body.rel .card~.card,body.rel .bottom,body.rel #rp~*{display:none!important}
+.rel .app{padding:6px 10px}.rel .card{padding:8px;margin:4px 0}
+button{touch-action:manipulation;min-height:48px}button:active:enabled{transform:scale(.965);filter:brightness(1.4)}
+#rp{text-align:center;font-size:14px}#rStep{color:#a8ceff;padding:7px 0;font-weight:bold}
+#rack{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:linear-gradient(90deg,transparent 49.7%,#395672 50%,transparent 50.3%)}
+#rack button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:4px 1px;min-height:clamp(82px,16dvh,142px);font-size:13px;background:#152638;border:2px solid #30465d}
+#rack .focus{border-color:#76baff;background:#183654}#rack .base{border-color:#40d69f;color:#61eab9}
+#rack b{color:#9fd4ff}#rack .base b{color:inherit}
+#rack i{display:block;width:16px;height:clamp(26px,5dvh,48px);background:repeating-linear-gradient(90deg,#617991 0 3px,#27394e 3px 5px);border:1px solid #a7bad0;border-top:4px solid #60e4bb;border-radius:5px;transform:rotate(var(--a))}
+#rack.play i{animation:turnR 1.6s ease-in-out forwards}
+@keyframes turnR{0%,15%{transform:rotate(var(--a))}85%,100%{transform:rotate(0deg)}}
+#rLive{font-weight:bold;padding:7px 0;color:#cde4ff;font-size:16px}
+#sim{display:flex;align-items:center;gap:10px;color:#ffd166}#rRange{flex:1;height:32px}
+#take{position:sticky;bottom:4px;z-index:3;font-size:18px;min-height:56px}#rp .grid2{margin:7px 0}
+#rp summary{padding:10px;color:#aec4db}#rHelp{text-align:left;line-height:1.5}
+@media(max-height:640px){.rel .top{display:none}.rel #rStep,.rel #rLive{padding:4px 0}#rack button{min-height:78px}#relative{min-height:44px}#rp button:not(#take){font-size:12px}#rLive{font-size:14px}}
+[hidden]{display:none!important}
+#measurement + #axles{padding:2px 0;border:0;background:transparent}#measurement + #axles .wheel{width:38%}#measurement + #axles .wheel small{line-height:1.05}
+html[lang="ru"] .title{font-size:clamp(15px,4.3vw,18px)}
+</style></head><body>
+<main class="app">
+<header class="top"><div class="brand"><img class="logo" alt="" src="k.png"><div><div class="title" id="brandTitle">Kozlov Align</div><div class="sub" id="publisher">Kozlov Labs · 1.2.7</div></div></div><button id="lang"></button></header>
+<div id="status" role="status"></div>
+<section class="card">
+<div class="segment"><button id="camber"></button><button id="toe"></button></div>
+<button id="relative" class="blue" hidden></button>
+<div id="drift" hidden style="margin:6px 0;text-align:center"><button id="calibrate" style="min-height:44px"></button><div id="driftText" style="color:#ffd166;font-size:13px;padding:4px"></div></div>
+<div id="rp" hidden>
+<div id="rStep"></div>
+<div id="rack"></div>
+<div id="rLive"></div><div id="flatHint" style="font-size:13px;color:#bad6ee;margin-bottom:5px"></div>
+<label id="sim">Демо<input id="rRange" type="range" min="-4" max="4" step=".01" value="0"></label>
+<button class="primary" id="take"></button>
+<div class="grid2"><button id="backR"></button><button id="resetR"></button></div>
+<details><summary id="rInfo"></summary><div id="rHelp"></div></details>
+</div>
+<div id="switchGuide" class="grid2" hidden style="margin-top:10px"><button id="measureMode"></button><button id="practiceMode"></button></div>
+<div id="measurement"><div class="readout"><div id="label" class="label"></div><div class="angle"><span id="num">—</span><small>°</small></div><div class="gauge"><div id="bubble" class="bubble" hidden></div></div></div>
+<div class="grid2"><button id="zero" class="blue"></button><button id="hold" class="primary"></button></div>
+<div id="reference"></div><div id="autoNote" hidden style="text-align:center;color:#68e2be;padding:5px"></div><button id="undo" hidden></button></div><section id="guide" hidden>
+<div id="guideTitle"></div><button id="useSaved" style="width:100%;margin-top:8px" hidden></button>
+<svg viewBox="0 0 304 200" aria-hidden="true">
+<defs>
+<linearGradient id="rubber"><stop stop-color="#344761"/><stop offset=".2" stop-color="#18283b"/><stop offset=".5" stop-color="#42556b"/><stop offset=".8" stop-color="#18283b"/><stop offset="1" stop-color="#344761"/></linearGradient>
+<pattern id="tread" width="48" height="15" patternUnits="userSpaceOnUse"><path d="M0 3L17 10V0M48 3L31 10V0M24 0V15" fill="none" stroke="#08111c" stroke-width="3"/></pattern>
+</defs>
+<g fill="none" stroke="#21384f"><circle cx="152" cy="108" r="85"/><circle cx="152" cy="108" r="65"/><path d="M20 108H284 M152 20V196" stroke-dasharray="3 5"/></g>
+<g id="miniCar" transform="translate(231 70)">
+<rect width="44" height="84" rx="13" fill="#162f44" stroke="#58758a"/>
+<path d="M5 20Q22 13 39 20L34 32H10ZM10 58H34L39 68H5Z" fill="#06101b"/>
+<path d="M22 51V35M16 41L22 35L28 41" stroke="#b4d3ed" fill="none"/>
+<g fill="#4a6277" stroke="#041323"><rect id="miniLF" x="-5" y="10" width="10" height="21" rx="3"/><rect id="miniRF" x="39" y="10" width="10" height="21" rx="3"/><rect id="miniLR" x="-5" y="55" width="10" height="21" rx="3"/><rect id="miniRR" x="39" y="55" width="10" height="21" rx="3"/></g>
+</g>
+<text x="152" y="12" id="upLabel" text-anchor="middle" fill="#b6ccdb" font-size="11"></text>
+<g id="tire"><rect x="128" y="48" width="48" height="120" rx="10" fill="url(#rubber)" stroke="#7997ab"/>
+<rect x="129" y="50" width="46" height="116" rx="10" fill="url(#tread)"/>
+<path d="M152 161V46" stroke="#72cbff" stroke-width="3"/><path d="M144 53L152 42L160 53Z" fill="#72cbff"/>
+<circle cx="152" cy="108" r="6" fill="#b2dfff" stroke="#113144" stroke-width="3"/></g>
+<path id="goalLine" d="M152 22V194" stroke-width="2.5" stroke="#45edaf"/>
+<path id="turnArrow" fill="#ffcc65" d="M-25 -4H7V-11L24 0L7 11V4H-25Z"/>
+</svg>
+<div id="motion"></div><div id="moveBy"></div>
+<div id="trainer" hidden><input type="range" id="practice" min="-2" max="2" step="0.01" value="0.60"></div>
+<label><span id="goalLabel"></span><input id="goal" type="text" inputmode="text" maxlength="7" placeholder="± °" autocomplete="off"></label>
+<div class="hint" id="goalHelp"></div>
+<button id="playTurn" class="blue"></button>
+<div id="simNote"></div>
+<div class="hint" id="guideCaution"></div>
+</section><p id="hint" class="hint"></p></section>
+<section class="card" id="axles"><div class="car">
+<div class="front" id="front"></div><div class="rear" id="rear"></div>
+<svg viewBox="0 0 90 180" aria-hidden="true" fill="#152c40" stroke="#537993" stroke-width="1.6">
+<path d="M10 21Q12 6 27 5Q45 2 63 5Q78 6 80 21L84 52L81 151Q80 173 66 175H24Q10 173 9 151L6 52Z"/>
+<path fill="#08141f" d="M13 43Q45 32 77 43L68 70Q45 64 22 70ZM23 122H67L75 145Q45 153 15 145ZM13 61L19 76V117L13 130ZM77 61L71 76V117L77 130Z"/>
+<path stroke="#9be8ff" stroke-width="4" d="M16 19L30 15 M60 15L74 19"/><path stroke="#ff8791" stroke-width="4" d="M15 161L29 163M61 163L75 161"/>
+<path fill="none" stroke="#70d8b3" d="M45 104V83M37 91L45 83L53 91"/></svg>
+<button class="wheel lf" data-w="LF"><span></span><small></small></button>
+<button class="wheel rf" data-w="RF"><span></span><small></small></button>
+<button class="wheel lr" data-w="LR"><span></span><small></small></button>
+<button class="wheel rr" data-w="RR"><span></span><small></small></button>
+</div><div class="hint" id="choose"></div><div id="summary"></div></section>
+<section class="card"><div class="grid2"><button id="report" class="blue"></button><button id="clear" class="danger"></button></div>
+<pre id="reportBox" class="report" hidden></pre><div class="notice" id="notice"></div>
+<details id="old" hidden><summary id="oldTitle"></summary><pre class="report" id="oldData"></pre></details></section>
+</main><div class="bottom"><div class="grid2"><button id="next" class="blue"></button><button id="share"></button></div></div>
+<div id="msg" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), wheels=['LF','RF','LR','RR'];
+const words={
+ measureMode:['Замер','Measurement'],practiceMode:['Тренировка','Practice'],
+ practiceStatus:['Учебные данные · без записи','Practice data · not saved'],
+ savedAngle:['Сохранённый угол','Saved heading'],liveAngle:['Текущий угол','Live heading'],
+ topView:['Вид сверху','Top view'],forward:['↑ ПЕРЕД АВТО','↑ VEHICLE FRONT'],
+ target:['Цель на колесо, °','Target per wheel, °'],
+ targetHint:['Угол на рисунке положителен вправо. Для цели плюс — внутрь, минус — наружу. Введи норму на одно колесо по данным производителя.','Displayed heading is positive to the right. Target is positive for toe-in, negative for toe-out. Enter the manufacturer’s individual wheel target.'],
+ caution:['Стрелка показывает движение переднего края шины, а не вращение рулевой тяги. Углы на рисунке увеличены.','Arrow shows how the leading edge of the tire moves, not how to turn a tie rod. Angles are exaggerated.'],
+ needGoal:['Введи цель в градусах','Enter a target in degrees'],
+ badGoal:['Проверь цель (от −5 до +5°)','Check target (−5 to +5°)'],
+ outside:['Проверь ноль и положение телефона','Check zero and phone position'],
+ align:['Цель достигнута по показанию','Displayed value matches target'],
+ inwards:['внутрь','inward'],outwards:['наружу','outward'],
+ goLeft:['← Влево','← Left'],goRight:['Вправо →','Right →'],
+ amount:['Поворот на','Rotate by'],showTurn:['Показать поворот','Show rotation'],stopTurn:['Вернуться к замеру','Back to reading'],
+ legend:['Голубая линия — угол колеса. Зелёный пунктир — цель.','Blue line shows wheel heading. Green dashes show the target.'],
+ training:['Учебный пример','Practice'],trainingHelp:['Ползунок меняет угол в примере. Цель +0,10° выбрана для демонстрации.','Move the slider to change the example angle. +0.10° is a sample target.'],
+ exampleAngle:['Угол в примере','Example angle'],animation:['Имитация','Simulation'],
+ 
+ camber:['Развал','Camber'],toe:['Схождение','Toe'],tilt:['Наклон от вертикали','Tilt from vertical'],
+ direction:['Угол от опорной линии','Relative heading'],
+ zero:['Задать ноль','Set zero'],hold:['Зафиксировать','Capture'],resume:['Измерить снова','Measure again'],
+ front:['ПЕРЕД','FRONT'],rear:['ЗАД','REAR'],LF:['Переднее левое','Front left'],RF:['Переднее правое','Front right'],LR:['Заднее левое','Rear left'],RR:['Заднее правое','Rear right'],
+ choose:['Выбери колесо на схеме. «Зафиксировать» сразу запишет угол в его ячейку.','Select a wheel. Capture saves the angle to that wheel immediately.'],
+ next:['Следующее колесо','Next wheel'],undo:['Отменить запись','Undo capture'],
+ vertical:['Ноль по вертикали датчика','Sensor vertical reference'],
+ offset:['Свой ноль','Custom zero'],needed:['Задай общий ноль','Set shared zero'],
+ 
+ frontDiff:['Передние · правое − левое','Front · right − left'],rearDiff:['Задние · правое − левое','Rear · right − left'],
+ report:['Отчёт','Report'],clear:['Сбросить','Clear'],share:['Поделиться','Share'],
+ notice:['Измеряй на ровной площадке, когда машина неподвижна. Повтори каждый замер трижды. Для регулировки проверь углы на стенде.','Park on level ground and keep the vehicle stationary. Repeat each reading three times. Verify angles on an alignment rack before adjustments.'],
+ camHelp:['Для калибровки нажми «Задать ноль» на проверенной вертикали. Затем приложи телефон задней стороной к планке на ободе, экраном наружу, верхом вверх. Плюс означает наклон верха наружу. Ноль на самом колесе покажет только изменение угла.','To calibrate, tap Set zero against a known vertical surface. Then hold the phone upright with its back on a straightedge across the rim, screen out. Positive means the top leans out. Zeroing on the wheel measures only changes.'],
+ toeHelp:['Держи устройство горизонтально, экраном вверх. Один раз задай ноль вдоль линии, параллельной оси машины. Приложи длинную грань к планке на ободе и нажми колесо на схеме. Дождись галочки. Плюс — по часовой стрелке сверху.','Keep the device flat, screen up. Zero once parallel to the vehicle centerline. Place the long edge against the rim bar, tap the wheel and wait for the check mark. Positive is clockwise from above.'],
+ wait:['Ожидаю данные датчика…','Waiting for sensor data…'],missing:['Нет данных ориентации. Проверь датчики устройства.','No orientation data. Check your device sensors.'],
+
+ ready:['● Идёт измерение','● Measuring'],cal:['Сначала задай ноль','Set zero first'],frozen:['Угол записан','Reading saved'],
+ saved:['Замер сохранён','Reading saved'],done:['Ноль установлен','Zero set'],confirm:['Удалить все текущие замеры и сбросить ноль?','Clear all current readings and reset zero?'],
+ empty:['Сначала сохрани замер','Save a reading first'],storage:['Хранилище недоступно. Данные останутся только до закрытия.','Storage unavailable. Data will only last for this session.'],
+ oldTitle:['Архив замеров версии 1.1','Version 1.1 readings'],date:['Отчёт создан','Report created'],
+ preview:['Предпросмотр без датчиков Android','Preview without Android sensors'],legacyToe:['Схождение / направление','Toe / heading']
+};
+const bridge=window.AndroidApp, key='garageAlignAndroidV2';
+let timer, memoryOnly=false;
+function read(k){
+ try {return JSON.parse(localStorage.getItem(k))}catch(e){return null}
+}
+function store(k,v){
+ try {localStorage.setItem(k,JSON.stringify(v))}catch(e){memoryOnly=true}
+}
+let lang=read('gaLanguage')||(/^ru/i.test(navigator.language)?'ru':'en');
+const t=k=>words[k][lang==='ru'?0:1];
+const blank=()=>({camber:{},toe:{}});
+function load(k){
+ const v=read(k), result=blank();
+ for(const m of ['camber','toe']) for(const w of wheels)
+  if(v && v[m] && Number.isFinite(v[m][w]))result[m][w]=v[m][w];
+ return result;
+}
+let records=load(key),legacy=load('garageAlignAndroidV1');
+const any=d=>Object.keys(d.camber).length+Object.keys(d.toe).length>0;
+let mode='camber',sel='LF',zero=blank(),undoEntry=null,last=0,start=performance.now(),held=null,valid=false;
+let smooth=null,first=true;
+const wrap=x=>((x+180)%360+360)%360-180;
+const fmt=(n,sign=true)=>{
+ if(!Number.isFinite(n))return '—';
+ const x=Math.abs(n)<0.005?0:n;
+ const str=(sign&&x>0?'+':'')+x.toFixed(2);
+ return (lang==='ru'?str.replace('.',','):str)+'°';
+};
+const difference=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?wrap(b-a):null;
+const axisDelta=x=>wrap(2*x)/2;
+function value(){
+ if(held!==null)return held;
+ if(!valid||!smooth)return null;
+ const ref=zero[mode][sel];
+ if(mode==="toe")return Number.isFinite(ref)?axisDelta(smooth.toe-ref):null;
+ return difference(ref===undefined&&mode==='camber'?0:ref,smooth[mode]);
+}
+function toast(k){
+ clearTimeout(timer);$('msg').hidden=false;$('msg').textContent=t(memoryOnly?'storage':k);
+ timer=setTimeout(()=>$('msg').hidden=true,2300);
+}
+const practiceTargets={},targets={},trainingAngles={LF:-0.60,RF:0.60,LR:0.40,RR:-0.40};
+let usingSaved=false,practiceMode=false,animationStart=null,animationAngle=null;
+function targetValue(){
+ const input=($('goal').value||'').trim().replace(',','.');
+ if(!input)return null;
+ if(!/^[+-]?(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(input)||Math.abs(Number(input))>5)return NaN;
+ return Number(input);
+}
+// Clockwise heading is positive. Individual toe-in reverses sign on the right.
+function correction(w,heading,target){
+ const side=w[0]==='L'?1:-1;
+ const end=side*target;
+ const delta=Math.round((end-heading)*100)/100;
+ return {end,delta,inward:delta*side>0};
+}
+function sourceAngle(){
+ return practiceMode?trainingAngles[sel]:usingSaved?records.toe[sel]:value();
+}
+function stopAnimation(){
+ animationStart=null;animationAngle=null;
+}
+function guideSetup(){
+ stopAnimation();
+ $('switchGuide').hidden=$('guide').hidden=mode!=='toe';
+ $('measurement').hidden=mode==='toe'&&practiceMode;
+ $('measureMode').textContent=t('measureMode');
+ $('practiceMode').textContent=t('practiceMode');
+ $('measureMode').classList.toggle('blue',!practiceMode);
+ $('practiceMode').classList.toggle('blue',practiceMode);
+ $('useSaved').hidden=practiceMode||!Number.isFinite(records.toe[sel]);
+ $('useSaved').textContent=usingSaved?t('liveAngle'):t('savedAngle')+' · '+fmt(records.toe[sel]);
+ if(usingSaved&&!practiceMode)$('measurement').hidden=true;
+ if(mode!=='toe')return;
+ $('trainer').hidden=!practiceMode;
+ $('practice').value=trainingAngles[sel];
+ $('practice').setAttribute('aria-label',t('exampleAngle'));
+ $('goal').value=practiceMode?(practiceTargets[sel]===undefined?'0.10':practiceTargets[sel]):(targets[sel]||'');
+ $('goal').setAttribute('aria-label',t('target'));
+ $('goalLabel').textContent=t('target');
+ $('guideTitle').textContent=t(practiceMode?'training':usingSaved?'savedAngle':'topView')+' · '+t(sel);
+ $('goalHelp').textContent=(practiceMode?t('trainingHelp')+' ':'')+t('targetHint');
+ $('guideCaution').textContent=t('caution');
+ $('upLabel').textContent=t('forward');
+ $('simNote').textContent=t('legend');
+ $('miniCar').setAttribute('transform','translate('+(sel[0]==='L'?242:18)+' 70)');
+ wheels.forEach(w=>$('mini'+w).setAttribute('fill',w===sel?'#ffcc65':'#4a6277'));
+}
+function drawGuide(){
+ if(mode!=='toe')return;
+ const start=sourceAngle(),goal=targetValue();
+ const ok=Number.isFinite(start)&&Math.abs(start)<=5;
+ const targetOK=Number.isFinite(goal);
+ if(!ok||!targetOK)stopAnimation();
+ const a=animationAngle===null?start:animationAngle;
+ const {end,delta,inward}=correction(sel,a,goal);
+ const scale=36/Math.max(1,Math.abs(start||0),Math.abs(end||0));
+ const visible=ok&&targetOK;
+ const turn=visible&&delta!==0;
+ $('tire').setAttribute('visibility',ok?'visible':'hidden');
+ $('goalLine').setAttribute('visibility',targetOK?'visible':'hidden');
+ $('turnArrow').setAttribute('visibility',turn?'visible':'hidden');
+ if(ok)$('tire').setAttribute('transform','rotate('+(a*scale)+' 152 108)');
+ if(targetOK)$('goalLine').setAttribute('transform','rotate('+(end*scale)+' 152 108)');
+ if(turn){
+  const rad=a*scale*Math.PI/180;
+  $('turnArrow').setAttribute('transform','translate('+(152+67*Math.sin(rad)+28*Math.sign(delta))+' '+(108-67*Math.cos(rad))+') scale('+Math.sign(delta)+' 1)');
+ }
+ $('motion').textContent=!ok?t(start===null?(valid?'needed':'wait'):'outside'):!targetOK?t(goal===null?'needGoal':'badGoal'):
+  !turn?t('align'):t(delta<0?'goLeft':'goRight')+' · '+t(inward?'inwards':'outwards');
+ $('moveBy').textContent=(ok?(animationAngle!==null?t('animation')+' · ':'')+fmt(a):'—')+(turn?'  /  '+t('amount')+' '+fmt(Math.abs(delta),false):'');
+ $('playTurn').textContent=t(animationStart===null?'showTurn':'stopTurn');
+ $('playTurn').disabled=!turn&&animationStart===null;
+}
+$('useSaved').onclick=()=>{usingSaved=!usingSaved;render()};
+$('practiceMode').onclick=()=>{practiceMode=true;usingSaved=false;render()};
+$('measureMode').onclick=()=>{practiceMode=false;usingSaved=false;render()};
+$('goal').oninput=()=>{(practiceMode?practiceTargets:targets)[sel]=$('goal').value;stopAnimation();drawGuide()};
+$('practice').oninput=()=>{trainingAngles[sel]=Number($('practice').value);stopAnimation();drawGuide()};
+$('playTurn').onclick=()=>{
+ if(animationStart!==null){stopAnimation();drawGuide();return}
+ const from=sourceAngle(),to=correction(sel,from,targetValue()).end;
+ const token={};animationStart=token;
+ const begin=performance.now();
+ function frame(now){
+  if(animationStart!==token)return;
+  const f=Math.max(0,Math.min(1,(now-begin)/1400));
+  animationAngle=f===1?to:from+(to-from)*f*f*(3-2*f);drawGuide();
+  if(f<1)requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+};
+// Determine bias only during a user-declared stationary interval.
+// Keep the next 30 seconds out of the fit. Never suppress small rotations.
+let trial=null,bias=0,anchor=0,clock=0,verdict='idle',spread=0,source='';
+function driftUI(){
+ const visible=mode==='toe'&&bridge&&(relativeMode||!practiceMode&&!usingSaved);
+ $('drift').hidden=!visible;
+ if(!visible)return;
+ 
+ const label=trial?tr('Отмена','Cancel'):tr('Калибровка на столе · 42 с','Table calibration · 42 s');
+ if($('calibrate').textContent!==label)$('calibrate').textContent=label;
+ let msg=tr('Положи экраном вверх. Не двигай до конца теста.','Lay screen up. Keep still through the test.');
+ if(trial){
+  const left=Math.ceil((trial.end-clock)/1000);
+  msg=(trial.check?tr('Проверка','Checking')+' · '+fmt(spread,false):tr('Калибровка','Calibrating'))+' · '+left+tr(' с · не двигай',' s · keep still');
+ }else if(verdict==='bad')msg=tr('Нестабильно. Не используй замеры. Поправка отключена.','Unstable. Discard readings. Correction off.');
+ else if(verdict==='ok')msg=(base||Number.isFinite(zero.toe[sel]))?tr('Поправка включена','Correction on'):tr('Поправка включена. Задай ноль или опору.','Correction on. Set zero or reference.');
+ else if(verdict==='expired')msg=tr('Повтори калибровку. Поправка снята.','Correction expired. Calibrate again.');
+ if(!trial&&['ok','bad'].includes(verdict))msg+=' '+tr('Разброс ','Range ')+fmt(spread,false);
+ if(verdict==='ok')msg+=' · '+fmt(bias*60)+tr('/мин','/min');
+ if(source)msg+=' · '+source;
+ if($('driftText').textContent!==msg)$('driftText').textContent=msg;
+}
+function stopTrial(reason){
+ trial=null;bias=0;verdict=reason;anchor=clock;
+}
+$('calibrate').onclick=()=>{
+ if(trial){stopTrial('idle');driftUI();return}
+ if(!valid){$('driftText').textContent=t('missing');return}
+ if((base||Object.keys(zero.toe).length)&&!confirm(tr('Сбросить нули и опорную серию для теста?','Reset toe zeros and reference series for the test?')))return;
+ wipe();zero.toe={};held=undoEntry=null;stopAnimation();stopTrial('idle');spread=0;
+ trial={start:clock,end:clock+12000,points:[],check:false};
+ render();
+};
+function correctYaw(y,ms){
+ clock=ms;
+ if(verdict==='ok'&&ms-anchor>=150000){
+  stopTrial('expired');zero.toe={};if(base){lost=true;drawR()}
+ }
+ const q=trial;
+ if(!q)return y-bias*(ms-anchor)/1000;
+ const t=(ms-q.start)/1000;
+ if(t<1)return y;
+ if(q.prev!==undefined&&ms-q.prev>350){stopTrial('bad');return y}
+ q.prev=ms;
+ if(!q.check){
+  if(!q.points.length)q.y0=y;
+  q.points.push([t,wrap(y-q.y0)]);
+  if(ms<q.end)return y;
+  const n=q.points.length;
+  const avg=f=>q.points.reduce((a,p)=>a+f(...p),0)/n;
+  const x0=avg(x=>x),z0=avg((x,z)=>z);
+  const rate=avg((x,z)=>(x-x0)*(z-z0))/avg(x=>(x-x0)**2);
+  spread=0;
+  for(const [x,z] of q.points)spread=Math.max(spread,Math.abs(z-z0-rate*(x-x0)));
+  if(n<40||!Number.isFinite(rate)||Math.abs(rate)>0.5||spread>0.08){stopTrial('bad');return y}
+  q.rate=rate;q.check=true;q.end=ms+30000;q.mark=ms;q.ref=y;q.min=q.max=spread=0;
+ }
+ const residual=wrap(y-q.ref)-q.rate*(ms-q.mark)/1000;
+ q.min=Math.min(q.min,residual);q.max=Math.max(q.max,residual);spread=q.max-q.min;
+ if(ms>=q.end){
+  if(spread>0.10)stopTrial('bad');
+  else {bias=q.rate;anchor=ms;verdict='ok';trial=null}
+  zero.toe={};if(base){lost=true;drawR()}
+  if(smooth)smooth.toe=y;
+ }
+ return y;
+}
+
+let pending=null;
+function arm(w){
+ pending=null;
+ if(mode!=='toe'||relativeMode||practiceMode||usingSaved||trial||!valid||!Number.isFinite(zero.toe[w]))return;
+ pending={w,after:clock+400,from:null};
+}
+function trackWheel(){
+ const p=pending;
+ if(!p)return;
+ if(mode!=='toe'||relativeMode||practiceMode||usingSaved||sel!==p.w||trial||!valid||value()===null||clock-p.after>15000){pending=null;return}
+ if(clock<p.after)return;
+ const a=value();
+ if(p.from===null||clock-p.last>250||Math.max(p.max,a)-Math.min(p.min,a)>0.05){
+  p.from=clock;p.min=p.max=a;p.sum=0;p.n=0;
+ }
+ p.last=clock;p.min=Math.min(p.min,a);p.max=Math.max(p.max,a);
+ p.sum+=a;p.n++;
+ if(clock-p.from<1200||p.n<8)return;
+ pending=null;
+ undoEntry={previous:records.toe[sel]};
+ records.toe[sel]=p.sum/p.n;store(key,records);buzz();render();toast('saved');
+}
+
+function update(){driftUI();liveR();
+ drawGuide();
+ const a=value(),ok=a!==null;
+ let state=held!==null?'frozen':valid?(ok?'ready':'cal'):!bridge?'preview':
+ (!bridge.sensorsAvailable()||performance.now()-start>3000)?'missing':'wait';
+ $('status').classList.toggle('on',ok);
+ $('zero').disabled=!valid||held!==null;
+ $('hold').disabled=!ok;
+ const ref=zero[mode][sel];
+ $('reference').textContent=Number.isFinite(ref)?t('offset')+' · '+fmt(ref):t(mode==='camber'?'vertical':'needed');
+ $('status').textContent=t(sel)+' · '+t(mode==='toe'&&practiceMode?'practiceStatus':usingSaved?'savedAngle':state);
+ $('undo').hidden=!undoEntry;
+ $('hold').hidden=mode==='toe';
+ $('zero').style.gridColumn=mode==='toe'?'1 / -1':'auto';
+ $('autoNote').hidden=mode!=='toe';
+ if(mode==='toe'){
+  $('zero').textContent=tr('Задать общий ноль','Set shared zero');
+  $('zero').disabled=!valid||!!trial;
+  $('reference').textContent=Number.isFinite(ref)?tr('Общий ноль','Shared zero')+' · '+fmt(ref):tr('Задай ноль один раз','Set zero once');
+  $('autoNote').textContent=trial?tr('Идёт тест на столе','Table test running'):pending?t(sel)+tr(' · Держи неподвижно…',' · Hold still…'):undoEntry?('✓ '+t(sel)+' · '+fmt(records.toe[sel])):tr('Приложи к колесу и нажми его на схеме','Position at the wheel, then tap it below');
+ }
+ $('undo').textContent=t('undo')+' · '+t(sel);
+ $('hold').textContent=t(held===null?'hold':'resume');
+ $('num').textContent=fmt(a).replace('°','');
+ $('bubble').hidden=!ok;
+ if(ok)$('bubble').style.left=Math.max(4,Math.min(96,50+a*7))+'%';
+}
+window.resetSensor=()=>{pending=null;stopTrial("idle");clock=0;if(base&&pick){lost=true;drawR()}
+ first=true;valid=false;smooth=null;zero.toe={};start=performance.now();update();
+};
+window.onNativeSensor=(yaw,tilt,up=1,ms=performance.now(),kind="")=>{
+ if(![yaw,tilt,up,ms].every(Number.isFinite))return;
+ const now=performance.now();
+ if(!first&&(now-last>1500||ms<clock||ms-clock>1500))resetSensor();
+ last=now;first=false;valid=true;source=kind;yaw=correctYaw(yaw,ms);
+ if(valid){
+  if(!smooth)smooth={camber:tilt,toe:yaw};
+  else {
+   smooth.camber+=(tilt-smooth.camber)*0.18;
+   smooth.toe=wrap(smooth.toe+axisDelta(yaw-smooth.toe)*0.18);
+  }
+ }else smooth=null;
+ trackWheel();update();
+};
+setInterval(()=>{if(!first&&performance.now()-last>1500)resetSensor();else if(first)update()},500);
+function lines(d,old=false){
+ const parts=[];
+ for(const m of ['camber','toe']){
+  const b=d[m];
+  parts.push(t(m==='camber'?'camber':old?'legacyToe':'direction').toUpperCase());
+  wheels.forEach(w=>parts.push(t(w)+'  '+fmt(b[w])));
+  for(const a of ['F','R'])parts.push(t(a==='F'?'frontDiff':'rearDiff')+'  '+fmt(difference(b['L'+a],b['R'+a])));
+  parts.push('');
+ }
+ return parts.join('\n');
+}
+function report(){
+ return ['Kozlov Align',t('date')+'  '+new Date().toLocaleString(lang==='ru'?'ru-RU':'en-US'),'',lines(records),t('notice')].join('\n');
+}
+let relativeMode=false,base=null,pick=null,origin=null,angles={},lost=false;
+const tr=(ru,en)=>lang==='ru'?ru:en;
+function wipe(){base=pick=origin=null;angles={};lost=false}
+function buzz(){if(bridge&&bridge.tick)bridge.tick();else if(navigator.vibrate)navigator.vibrate(25)}
+function relValue(){
+ if(!bridge)return +$('rRange').value;
+ if(!valid||!smooth)return null;
+ return smooth.toe;
+}
+function deviation(){
+ const v=relValue();
+ if(v===null||!base||!pick)return null;
+ return axisDelta(v-origin);
+}
+function liveR(){
+ if(!relativeMode)return;
+ const a=deviation(),done=!pick&&Object.keys(angles).length===4;
+ $('take').disabled=!done&&(!pick||relValue()===null);
+ $('rLive').textContent=done?tr('Стрелки • передний край шины','Arrows • leading tire edge'):
+ !pick?tr('Нажми на колесо','Tap a wheel'):relValue()===null?t(!bridge||bridge.sensorsAvailable()&&performance.now()-start<3000?'wait':'missing'):
+ t(pick)+' · '+(!base?tr('Опора','Reference'):fmt(a));
+}
+function drawR(){
+ document.body.classList.toggle('rel',relativeMode);
+ $('relative').hidden=mode!=='toe';
+ $('relative').textContent=relativeMode?tr('По колесу  ✓   ·   К обычному режиму','Wheel reference ✓  ·  Exit'):tr('Схождение по опорному колесу','Use a reference wheel');
+ $('rp').hidden=!relativeMode;
+ if(!relativeMode)return;
+ const count=Object.keys(angles).length,done=!pick&&count===4;
+ $('sim').hidden=!!bridge||done;
+ $('sim').firstChild.nodeValue=tr('Демо','Demo');
+ $('rStep').textContent='↑ '+tr('ПЕРЕД','FRONT')+' · '+(lost?tr('Датчик прерывался · перепроверь опору','Sensor interrupted · recheck reference'):!base?tr('Выбери опорное колесо','Select reference'):done?tr('До параллельности с опорой','To parallel with reference'):tr('Замер ','Reading ')+Math.min(3,count)+'/3');
+ $('rack').classList.remove('play');
+ $('rack').innerHTML=wheels.map(w=>{
+ const v=angles[w],d=-Math.round(v*100)/100,inside=(w[0]==='L'?d:-d)>0;
+ const label=w===base?tr('Опора · 0°','Reference · 0°'):done?(!d?tr('Ровно · 0°','Parallel · 0°'):(d>0?'→ ':'← ')+t(inside?'inwards':'outwards')+' '+fmt(Math.abs(d),false)):v===undefined?(pick===w?'●':'—'):'✓ '+fmt(v);
+ return '<button data-r="'+w+'" class="'+(w===base?'base':pick===w?'focus':'')+'"><span>'+t(w)+'</span><i style="--a:'+(done?Math.sign(v)*Math.min(26,Math.abs(v)*22):0)+'deg"></i><b>'+label+'</b></button>'
+ }).join('');
+ $('take').textContent=done?tr('Повторить анимацию','Replay'):base?tr('Зафиксировать','Capture'):tr('Задать опору · 0°','Set reference · 0°');
+ $('backR').textContent=tr('Отменить замер','Undo reading');$('backR').disabled=count<2;
+ $('resetR').textContent=tr('Сменить опору','New reference');
+ $('flatHint').textContent=done?tr('Сравнение с опорой · проверь на стенде','Relative angles · verify on a rack'):tr('Экран вверх · длинная грань вдоль колеса','Screen up · long edge along wheel');
+ $('rInfo').textContent=tr('Как измерять · ограничения','Instructions · limits');
+ $('rHelp').textContent=tr('Держи устройство горизонтально, экраном вверх. Прижми длинную грань к планке на ободе. На другой стороне можно развернуть устройство на 180°. После прерывания датчика заново задай опору. Дождись стабильного показания. Между колёсами не сбрасывай ноль. В демо меняй угол ползунком. Стрелка показывает движение переднего края шины до параллельности с опорой. Углы увеличены. Опора может стоять криво, датчик даёт дрейф. Это сравнение, а не заводская норма схождения. Проверь на стенде. При выходе замеры сохраняются до перезагрузки страницы.','Keep the device flat, screen up, long edge against the rim bar. You can reverse it 180° on the other side. Reset the reference after sensor interruptions. Wait for a stable reading. Keep the same zero. In demo use the slider. Arrows show leading edge motion to parallel, exaggerated. Reference error and drift affect results. Verify factory alignment on a rack. Switching modes retains readings until the page reloads.');
+ liveR();if(done)playR()
+}
+function playR(){const r=$('rack');r.classList.remove('play');void r.offsetWidth;r.classList.add('play')}
+$('relative').onclick=()=>{relativeMode=!relativeMode;render();window.scrollTo(0,0)};
+$('rack').onclick=e=>{const w=e.target.closest('button')?.dataset.r;if(!w||w===base)return;pick=w;buzz();drawR()};
+$('rRange').oninput=liveR;
+$('take').onclick=()=>{
+ if(!pick&&Object.keys(angles).length===4){playR();return}
+ liveR();if($('take').disabled)return;
+ if(trial)stopTrial('idle');if(!base){lost=false;base=pick;origin=relValue();angles[base]=0}
+ else {delete angles[pick];angles[pick]=deviation()}
+ buzz();pick=wheels.find(w=>angles[w]===undefined)||null;drawR();
+
+};
+
+$('backR').onclick=()=>{pick=Object.keys(angles).pop();delete angles[pick];drawR()};
+$('resetR').onclick=()=>{if(!base||confirm(tr('Сбросить опору и замеры?','Clear reference and readings?'))){wipe();drawR()}};
+
+function render(){pending=null;drawR();
+ document.documentElement.lang=lang;
+ $("brandTitle").textContent=document.title=tr("Развал и Схождение","Kozlov Align"); $("publisher").textContent=tr("Kozlov Align · 1.2.7","Kozlov Labs · 1.2.7");
+ $('lang').textContent=lang==='ru'?'EN':'RU';
+ $('lang').setAttribute('aria-label',lang==='ru'?'English':'Русский');
+ for(const k of ['camber','toe','zero','front','rear','choose','report','clear','notice','share','oldTitle'])$(k).textContent=t(k);
+ for(const k of ['camber','toe']){
+  $(k).classList.toggle('active',mode===k);$(k).setAttribute('aria-pressed',mode===k);
+ }
+ guideSetup();
+ const auto=mode==='toe'&&!practiceMode&&!usingSaved&&!relativeMode;
+ if(auto)$('choose').textContent=tr('Автозапись после 1,2 с покоя. Для повторного замера нажми колесо ещё раз.','Auto-save after 1.2 s at rest. Tap the wheel again to remeasure.');
+ const axles=$('axles');
+ if(axles&&axles.parentNode){
+  if(auto)$('measurement').after(axles);
+  else $('report').closest('section').before(axles);
+ }
+ $('hint').hidden=mode==='toe'&&(practiceMode||usingSaved);
+ $('choose').hidden=mode==='toe'&&practiceMode;
+ $('hint').textContent=t(mode==='camber'?'camHelp':'toeHelp');
+ $('label').textContent=t(sel)+' · '+t(mode==='camber'?'tilt':'direction');
+ $('next').textContent=t('next');
+ const b=records[mode];
+ document.querySelectorAll('.wheel').forEach(el=>{
+  const w=el.dataset.w;
+  el.querySelector('span').textContent=fmt(b[w]);
+  el.querySelector('small').textContent=t(w);
+  el.classList.toggle('sel',sel===w);el.setAttribute('aria-pressed',sel===w);
+ });
+ $('summary').innerHTML=['F','R'].map(a=>'<div class="row"><span>'+t(a==='F'?'frontDiff':'rearDiff')+'</span><span class="val">'+fmt(difference(b['L'+a],b['R'+a]))+'</span></div>').join('');
+ $('old').hidden=!any(legacy);
+ if(any(legacy))$('oldData').textContent=lines(legacy,true);
+ if(!$('reportBox').hidden)$('reportBox').textContent=report();
+ $('share').disabled=$('report').disabled=!any(records);
+ update();
+}
+$('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';store('gaLanguage',lang);$('msg').hidden=true;render()};
+for(const m of ['camber','toe'])$(m).onclick=()=>{
+ if(mode!==m){if(trial)stopTrial('idle');relativeMode=false;mode=m;usingSaved=false;held=undoEntry=null;render()}
+};
+function chooseWheel(w){
+ if(w===sel&&mode!=='toe')return;
+ sel=w;usingSaved=false;held=undoEntry=null;$('msg').hidden=true;render();arm(w);update();
+}
+document.querySelectorAll('.wheel').forEach(el=>el.onclick=()=>chooseWheel(el.dataset.w));
+$('next').onclick=()=>chooseWheel(wheels[(wheels.indexOf(sel)+1)%4]);
+$('zero').onclick=()=>{
+ if(!valid||!smooth||held!==null||mode==='toe'&&(practiceMode||usingSaved))return;
+ if(trial)return;stopAnimation();pending=null;
+ if(mode==='toe'){
+  if(trial)return;
+  if(Object.keys(records.toe).length&&!confirm(tr('Новый общий ноль очистит записанные углы схождения. Продолжить?','A new shared zero clears saved toe readings. Continue?')))return;
+  records.toe={};store(key,records);undoEntry=null;
+  for(const w of wheels)zero.toe[w]=smooth.toe;
+  render();
+ }else zero[mode][sel]=smooth[mode];
+ update();toast('done');
+};
+$('hold').onclick=()=>{if(mode==='toe')return;
+ if(held!==null){held=undoEntry=null;stopAnimation();update();return}
+ const v=value();if(v===null||mode==='toe'&&(practiceMode||usingSaved))return;
+ undoEntry={previous:records[mode][sel]};
+ held=v;records[mode][sel]=v;store(key,records);render();
+ if(memoryOnly)toast('storage');
+};
+$('undo').onclick=()=>{
+ if(!undoEntry)return;
+ if(undoEntry.previous===undefined)delete records[mode][sel];
+ else records[mode][sel]=undoEntry.previous;
+ held=undoEntry=null;store(key,records);
+ if(!any(records))$('reportBox').hidden=true;
+ render();
+};
+$('report').onclick=()=>{
+ const box=$('reportBox');box.hidden=false;box.textContent=report();box.scrollIntoView({block:'center'});
+};
+$('share').onclick=async()=>{
+ const text=report();
+ if(bridge)bridge.share(text,lang==='ru');
+ else if(navigator.share){try{await navigator.share({text})}catch(e){if(e.name!=='AbortError')$('report').click()}}
+ else $('report').click();
+};
+$('clear').onclick=()=>{
+ if(!confirm(t('confirm')))return;
+ usingSaved=false;Object.keys(targets).forEach(k=>delete targets[k]);records=blank();store(key,records);zero=blank();held=undoEntry=null;$('reportBox').hidden=true;$('reportBox').textContent='';render();
+ if(memoryOnly)toast('storage');
+};
+render();
+</script></body></html>

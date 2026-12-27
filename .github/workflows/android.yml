@@ -1,19 +1,15 @@
-name: Garage Align Pro Play bundle (unsigned)
+name: Kozlov Align Play AAB
 on:
   workflow_dispatch:
   push:
-    branches: [play-1.2.7]
     paths:
       - '.github/workflows/android.yml'
-      - 'android/**'
-
+      - 'app/**'
+      - 'tests/logic.cjs'
 permissions:
   contents: read
 jobs:
   android:
-    defaults:
-      run:
-        working-directory: android
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -24,16 +20,26 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
       - run: node tests/logic.cjs
-      - run: python3 -m venv "$RUNNER_TEMP/ui" && "$RUNNER_TEMP/ui/bin/pip" install playwright && "$RUNNER_TEMP/ui/bin/python" tests/ui.py
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
       - run: gradle --no-daemon :app:bundleRelease
-      - run: cp app/build/outputs/bundle/release/app-release.aab GarageAlignPro-1.2.7-unsigned.aab
+      - run: cp app/build/outputs/bundle/release/app-release.aab KozlovAlign-1.2.7-unsigned.aab
       - uses: actions/upload-artifact@v4
         with:
-          name: GarageAlignPro-1.2.7-unsigned
-          path: android/GarageAlignPro-1.2.7-unsigned.aab
+          name: KozlovAlign-1.2.7-unsigned
+          path: KozlovAlign-1.2.7-unsigned.aab
           if-no-files-found: error
+
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright==1.55.0
+      - run: python tests/ui.py
