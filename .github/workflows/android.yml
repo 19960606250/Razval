@@ -1,8 +1,8 @@
-name: Garage Align Pro debug APK
+name: Garage Align Pro Play bundle (unsigned)
 on:
   workflow_dispatch:
   push:
-    branches: [android-apk-1.2.4]
+    branches: [play-1.2.7]
     paths:
       - '.github/workflows/android.yml'
       - 'android/**'
@@ -30,10 +30,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - run: gradle --no-daemon :app:assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk GarageAlignPro-1.2.7-debug.apk
+      - run: gradle --no-daemon :app:bundleRelease
+      - run: cp app/build/outputs/bundle/release/app-release.aab GarageAlignPro-1.2.7-unsigned.aab
       - uses: actions/upload-artifact@v4
         with:
-          name: GarageAlignPro-1.2.7-debug
-          path: android/GarageAlignPro-1.2.7-debug.apk
+          name: GarageAlignPro-1.2.7-unsigned
+          path: android/GarageAlignPro-1.2.7-unsigned.aab
           if-no-files-found: error
