@@ -13,6 +13,8 @@ with sync_playwright() as pw:
   run=page.evaluate
   ru=locale.startswith('ru')
   assert run("document.documentElement.lang")==locale[:2]
+  assert page.title()==("Развал и Схождение" if ru else "Kozlov Align")
+  assert run("document.querySelector('.logo').naturalWidth>0")
   assert page.is_disabled('#hold')
   assert run("document.documentElement.scrollWidth<=innerWidth")
   run("onNativeSensor(179,4)")
